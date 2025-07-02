@@ -6,7 +6,11 @@
 enum class TOKEN
 {
     // keywords
-    VAR,
+    INT64,
+    DOUBLE64,
+    BOOL,
+    STRING,
+    CHAR,
     PRINT,
 
     // operators
@@ -15,6 +19,8 @@ enum class TOKEN
     PARENTHESIS_RIGHT,
     ASSIGNMENT,
     SEMICOLON,
+    SINGLE_QUOTE,
+    DOUBLE_QUOTE,
 
     //
     IDENTIFIER,
@@ -25,11 +31,13 @@ enum class TOKEN
 struct Token
 {
     TOKEN type;
-    std::variant<std::string, int, double, char> value;
+    std::variant<std::string, int64_t, double, char> value;
+    int line;
 
-    Token(TOKEN t, std::variant<std::string, int, double, char> val)
+    Token(TOKEN t, std::variant<std::string, int64_t, double, char> val, int l)
     {
         type = t;
         value = val;
+        line = l;
     }
 };

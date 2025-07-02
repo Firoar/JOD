@@ -1,0 +1,5 @@
+int64 ram=10.1;
+bool krishna=true;
+double64 god=1.0;
+char om='0';
+print(ram);

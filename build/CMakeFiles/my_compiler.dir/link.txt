@@ -1,0 +1,1 @@
+/usr/bin/c++ CMakeFiles/my_compiler.dir/main.cpp.o CMakeFiles/my_compiler.dir/lexer/myLexer.cpp.o CMakeFiles/my_compiler.dir/error/errorHandle.cpp.o CMakeFiles/my_compiler.dir/lexer/utilities.cpp.o -o my_compiler

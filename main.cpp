@@ -1,17 +1,37 @@
 #include <iostream>
-#include "./lexer/lexer.h"
+#include "./lexer/myLexer.h"
 #include "./lexer/token.h"
 #include "./lexer/utilities.h"
-#include <vector>
+#include <fstream>
+#include <cstdlib>
+
+std::string getFileContents()
+{
+    std::string code, line, location = "OM.jod";
+    std::ifstream inputFile(location);
+
+    if (!inputFile.is_open())
+    {
+        std::cerr << "Error opening file : " << location << std::endl;
+        std::exit(1);
+    }
+    while (std::getline(inputFile, line))
+    {
+        code += line + '\n';
+    }
+    inputFile.close();
+    return code;
+}
 
 int main()
 {
     std::cout << "Jai Sri Ram" << std::endl;
-    std::string test_string = "var ram=101;print(ram);";
-    std::vector<Token> tokens = lexer(test_string);
+    std::string test_string = getFileContents();
+    struct myLexer l = myLexer(test_string);
+    l.generateTokens();
 
-    for (auto it : tokens)
+    for (Token t : l.tokens)
     {
-        std::cout << "Type : " << tokenToString(it.type) << " Value : " << tokenValueToString(it.value) << std::endl;
+        std::cout << "Type : " << tokenToString(t.type) << " Value : " << tokenValueToString(t.value) << " line : " << t.line << std::endl;
     }
 }

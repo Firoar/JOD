@@ -5,16 +5,25 @@
 #include <unordered_map>
 #include <cstdlib>
 
-const std::vector<char> operators = {'+', '=', '(', ')', ';'};
+const std::vector<char> operators = {'+', '=', '(', ')', ';', '\'', '\"'};
 const std::unordered_map<std::string, TOKEN> keywordsMap = {
-    {"var", TOKEN::VAR}, {"print", TOKEN::PRINT}};
+    {"bool", TOKEN::BOOL},
+    {"char", TOKEN::CHAR},
+    {"print", TOKEN::PRINT},
+    {"int64", TOKEN::INT64},
+    {"string", TOKEN::STRING},
+    {"double64", TOKEN::DOUBLE64},
+};
 
 const std::unordered_map<char, TOKEN> operatorsMap = {
     {'+', TOKEN::PLUS},
+    {';', TOKEN::SEMICOLON},
     {'=', TOKEN::ASSIGNMENT},
+    {'\"', TOKEN::DOUBLE_QUOTE},
+    {'\'', TOKEN::SINGLE_QUOTE},
     {'(', TOKEN::PARENTHESIS_LEFT},
     {')', TOKEN::PARENTHESIS_RIGHT},
-    {';', TOKEN::SEMICOLON}};
+};
 
 bool isAlpha(const char c)
 {
@@ -68,6 +77,10 @@ bool isSpace(const char c)
 {
     return c == ' ' or c == '\t';
 }
+bool isNewLine(const char c)
+{
+    return c == '\n';
+}
 
 ///////////////////////////////////////////
 
@@ -100,24 +113,69 @@ std::string getWord(const std::string &s, size_t &curr, size_t &end)
     }
     return word;
 }
-double getNumber(const std::string &s, size_t &curr, size_t &end)
-{
 
-    std::string num = "";
+std::variant<int64_t, double, std::string> getNumber(const std::string &s, size_t &curr, size_t &end)
+{
+    int dotCount = 0;
+    std::string num1 = "", num2 = "";
+    char c = ' ';
+
     while (isNotAtEnd(curr, end))
     {
-        const char c = getCurrentLetter(s, curr);
-        if (isNumeric(c) or isDot(c))
+        c = getCurrentLetter(s, curr);
+
+        if (isNumeric(c))
         {
-            num += c;
+            if (dotCount < 1)
+                num1 += c;
+            else
+                num2 += c;
             incrementPointer(curr);
             continue;
         }
+        else if (isDot(c))
+        {
+            dotCount++;
+            if (dotCount == 1)
+            {
+                num2 += '.';
+                incrementPointer(curr);
+                continue;
+            }
+            else
+            {
+                break;
+            }
+        }
         break;
     }
-    double number = std::stod(num);
-    return number;
+
+    if (dotCount == 0)
+    {
+        try
+        {
+            return static_cast<int64_t>(std::stoll(num1));
+        }
+        catch (...)
+        {
+            return "error while parsing string to int_64.";
+        }
+    }
+    else if (dotCount == 1)
+    {
+        std::string combined = num1 + num2;
+        try
+        {
+            return std::stod(combined);
+        }
+        catch (...)
+        {
+            return "error while parsing string to double64.";
+        }
+    }
+    return "not a valid number : \"" + std::string(1, c) + "\"";
 }
+
 TOKEN getOperatorTokenType(const char c)
 {
     auto it = operatorsMap.find(c);
@@ -139,17 +197,12 @@ TOKEN getNumberTokenType()
     return TOKEN::NUMBER;
 }
 
-void appendNewToken(std::vector<Token> &tokens, TOKEN tokenType, std::variant<std::string, int, double, char> tokenValue)
-{
-    Token t = Token(tokenType, tokenValue);
-    tokens.push_back(t);
-}
 std::string tokenToString(TOKEN t)
 {
     switch (t)
     {
-    case TOKEN::VAR:
-        return "VAR";
+    case TOKEN::INT64:
+        return "INT64";
     case TOKEN::PRINT:
         return "PRINT";
     case TOKEN::PLUS:
@@ -166,11 +219,23 @@ std::string tokenToString(TOKEN t)
         return "IDENTIFIER";
     case TOKEN::NUMBER:
         return "NUMBER";
+    case TOKEN::BOOL:
+        return "BOOL";
+    case TOKEN::CHAR:
+        return "CHAR";
+    case TOKEN::DOUBLE64:
+        return "DOUBLE64";
+    case TOKEN::STRING:
+        return "STRING";
+    case TOKEN::SINGLE_QUOTE:
+        return "SINGLE_QUOTE";
+    case TOKEN::DOUBLE_QUOTE:
+        return "DOUBLE_QUOTE";
     default:
         return "UNKNOWN";
     }
 }
-std::string tokenValueToString(std::variant<std::string, int, double, char> val)
+std::string tokenValueToString(std::variant<std::string, int64_t, double, char> val)
 {
     return std::visit([](auto &&arg) -> std::string
                       {
@@ -179,7 +244,7 @@ std::string tokenValueToString(std::variant<std::string, int, double, char> val)
         {
             return arg;
         }
-        else if constexpr (std::is_same_v<T, int>)
+        else if constexpr (std::is_same_v<T, int64_t>)
         {
             return std::to_string(arg);
         }

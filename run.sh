@@ -1,9 +1,25 @@
 #!/usr/bin/env bash
 
-# Exit on error
 set -e
 
-# Compile all sources
-g++ -std=c++17 -o my_compiler main.cpp lexer/lexer.cpp lexer/utilities.cpp
+DIR="build"
+EXE="/my_compiler"
 
-echo "Build completed successfully."
+if [ ! -d "${DIR}" ]; then
+    mkdir "${DIR}"
+fi
+# mkdir "${DIR}"
+cd "${DIR}"
+
+if [ -x "$.{EXE}" ]; then
+    rm -rf "$.{EXE}"
+fi
+
+cmake ..
+make
+
+cd ..
+"./${DIR}${EXE}"
+
+
+rm -rf "./${DIR}/${EXE}"
