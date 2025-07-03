@@ -4,11 +4,14 @@
 #include <vector>
 #include <unordered_map>
 #include <cstdlib>
+#include <stdexcept>
 
-const std::vector<char> operators = {'+', '=', '(', ')', ';', '\'', '\"'};
+const std::vector<char> operators = {'+', '=', '(', ')', ';', '-', '*', '/', '%'};
 const std::unordered_map<std::string, TOKEN> keywordsMap = {
     {"bool", TOKEN::BOOL},
     {"char", TOKEN::CHAR},
+    {"true", TOKEN::TRUE},
+    {"false", TOKEN::FALSE},
     {"print", TOKEN::PRINT},
     {"int64", TOKEN::INT64},
     {"string", TOKEN::STRING},
@@ -19,10 +22,12 @@ const std::unordered_map<char, TOKEN> operatorsMap = {
     {'+', TOKEN::PLUS},
     {';', TOKEN::SEMICOLON},
     {'=', TOKEN::ASSIGNMENT},
-    {'\"', TOKEN::DOUBLE_QUOTE},
-    {'\'', TOKEN::SINGLE_QUOTE},
     {'(', TOKEN::PARENTHESIS_LEFT},
     {')', TOKEN::PARENTHESIS_RIGHT},
+    {'-', TOKEN::MINUS},
+    {'*', TOKEN::MULTIPLY},
+    {'/', TOKEN::DIVIDE},
+    {'%', TOKEN::MODULO},
 };
 
 bool isAlpha(const char c)
@@ -81,7 +86,14 @@ bool isNewLine(const char c)
 {
     return c == '\n';
 }
-
+bool isSingleQuote(const char c)
+{
+    return c == '\'';
+}
+bool isDoubleQuote(const char c)
+{
+    return c == '\"';
+}
 ///////////////////////////////////////////
 
 void incrementPointer(size_t &p)
@@ -113,8 +125,35 @@ std::string getWord(const std::string &s, size_t &curr, size_t &end)
     }
     return word;
 }
-
-std::variant<int64_t, double, std::string> getNumber(const std::string &s, size_t &curr, size_t &end)
+char getCharValue(std::string &s, size_t &curr, size_t &end)
+{
+    char firstSingleQuote = s[curr];
+    if (curr + 2 < end and isSingleQuote(s[curr + 2]))
+    {
+        incrementPointer(curr);
+        incrementPointer(curr);
+        incrementPointer(curr);
+        return s[curr - 2];
+    }
+    throw std::runtime_error("Single quotes can be used for only char");
+}
+std::string getStringValue(std::string &s, size_t &curr, size_t &end)
+{
+    incrementPointer(curr);
+    std::string value = "";
+    while (isNotAtEnd(curr, end) and not(isDoubleQuote(s[curr])))
+    {
+        value += s[curr];
+        incrementPointer(curr);
+    }
+    if (not isNotAtEnd(curr, end))
+    {
+        throw std::runtime_error("Double quotes must be closed.");
+    }
+    incrementPointer(curr);
+    return value;
+}
+std::variant<int64_t, double> getNumber(const std::string &s, size_t &curr, size_t &end)
 {
     int dotCount = 0;
     std::string num1 = "", num2 = "";
@@ -158,7 +197,7 @@ std::variant<int64_t, double, std::string> getNumber(const std::string &s, size_
         }
         catch (...)
         {
-            return "error while parsing string to int_64.";
+            throw std::runtime_error("error while parsing string to int_64.");
         }
     }
     else if (dotCount == 1)
@@ -170,10 +209,10 @@ std::variant<int64_t, double, std::string> getNumber(const std::string &s, size_
         }
         catch (...)
         {
-            return "error while parsing string to double64.";
+            throw std::runtime_error("error while parsing string to double64.");
         }
     }
-    return "not a valid number : \"" + std::string(1, c) + "\"";
+    throw std::runtime_error("not a valid number : \"" + std::string(1, c) + "\"");
 }
 
 TOKEN getOperatorTokenType(const char c)

@@ -1,7 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"/home/chiru/Desktop/learning/my_compiler/build/_deps/fmt-subbuild/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

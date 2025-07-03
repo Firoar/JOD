@@ -11,14 +11,33 @@ enum class TOKEN
     BOOL,
     STRING,
     CHAR,
+    TRUE,
+    FALSE,
     PRINT,
+
+    AND,
+    XOR,
+    OR,
+    NOT,
+    EQUAL,
+    NOT_EQUAL,
+    LESS_THAN,
+    LESS_THAN_EQUAL,
+    GREATER_THAN,
+    GREATER_THAN_EQUAL,
 
     // operators
     PLUS,
+    MINUS,
+    MULTIPLY,
+    DIVIDE,
+    MODULO,
+
     PARENTHESIS_LEFT,
     PARENTHESIS_RIGHT,
     ASSIGNMENT,
     SEMICOLON,
+
     SINGLE_QUOTE,
     DOUBLE_QUOTE,
 
