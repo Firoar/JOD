@@ -6,7 +6,6 @@
 #include <cstdlib>
 #include <stdexcept>
 
-const std::vector<char> operators = {'+', '=', '(', ')', ';', '-', '*', '/', '%'};
 const std::unordered_map<std::string, TOKEN> keywordsMap = {
     {"bool", TOKEN::BOOL},
     {"char", TOKEN::CHAR},
@@ -16,18 +15,6 @@ const std::unordered_map<std::string, TOKEN> keywordsMap = {
     {"int64", TOKEN::INT64},
     {"string", TOKEN::STRING},
     {"double64", TOKEN::DOUBLE64},
-};
-
-const std::unordered_map<char, TOKEN> operatorsMap = {
-    {'+', TOKEN::PLUS},
-    {';', TOKEN::SEMICOLON},
-    {'=', TOKEN::ASSIGNMENT},
-    {'(', TOKEN::PARENTHESIS_LEFT},
-    {')', TOKEN::PARENTHESIS_RIGHT},
-    {'-', TOKEN::MINUS},
-    {'*', TOKEN::MULTIPLY},
-    {'/', TOKEN::DIVIDE},
-    {'%', TOKEN::MODULO},
 };
 
 bool isAlpha(const char c)
@@ -64,15 +51,6 @@ bool isWord(const char c)
     return isUnderScore(c) or isAlphaNumeric(c);
 }
 
-bool isOperator(const char c)
-{
-    for (const char op : operators)
-    {
-        if (op == c)
-            return true;
-    }
-    return false;
-}
 bool isDot(const char c)
 {
     return c == '.';
@@ -94,6 +72,7 @@ bool isDoubleQuote(const char c)
 {
     return c == '\"';
 }
+
 ///////////////////////////////////////////
 
 void incrementPointer(size_t &p)
@@ -215,14 +194,6 @@ std::variant<int64_t, double> getNumber(const std::string &s, size_t &curr, size
     throw std::runtime_error("not a valid number : \"" + std::string(1, c) + "\"");
 }
 
-TOKEN getOperatorTokenType(const char c)
-{
-    auto it = operatorsMap.find(c);
-    if (it != operatorsMap.end())
-        return it->second;
-    return TOKEN::PLUS;
-}
-
 TOKEN getWordTokenType(const std::string &word)
 {
     auto it = keywordsMap.find(word);
@@ -240,12 +211,69 @@ std::string tokenToString(TOKEN t)
 {
     switch (t)
     {
+    // keywords
     case TOKEN::INT64:
         return "INT64";
+    case TOKEN::DOUBLE64:
+        return "DOUBLE64";
+    case TOKEN::BOOL:
+        return "BOOL";
+    case TOKEN::STRING:
+        return "STRING";
+    case TOKEN::CHAR:
+        return "CHAR";
+    case TOKEN::TRUE:
+        return "TRUE";
+    case TOKEN::FALSE:
+        return "FALSE";
     case TOKEN::PRINT:
         return "PRINT";
+
+    // logical / bitwise operators
+    case TOKEN::AND:
+        return "AND";
+    case TOKEN::XOR:
+        return "XOR";
+    case TOKEN::OR:
+        return "OR";
+    case TOKEN::NOT:
+        return "NOT";
+    case TOKEN::EQUAL:
+        return "EQUAL";
+    case TOKEN::NOT_EQUAL:
+        return "NOT_EQUAL";
+    case TOKEN::LESS_THAN:
+        return "LESS_THAN";
+    case TOKEN::LESS_THAN_EQUAL:
+        return "LESS_THAN_EQUAL";
+    case TOKEN::GREATER_THAN:
+        return "GREATER_THAN";
+    case TOKEN::GREATER_THAN_EQUAL:
+        return "GREATER_THAN_EQUAL";
+    case TOKEN::BOR:
+        return "BOR";
+    case TOKEN::BAND:
+        return "BAND";
+    case TOKEN::BNOT:
+        return "BNOT";
+
+    // arithmetic operators
     case TOKEN::PLUS:
         return "PLUS";
+    case TOKEN::MINUS:
+        return "MINUS";
+    case TOKEN::MULTIPLY:
+        return "MULTIPLY";
+    case TOKEN::DIVIDE:
+        return "DIVIDE";
+    case TOKEN::MODULO:
+        return "MODULO";
+    case TOKEN::INCREMENT:
+        return "INCREMENT";
+    case TOKEN::DECREMENT:
+        return "DECREMENT";
+
+    // punctuation
     case TOKEN::PARENTHESIS_LEFT:
         return "PARENTHESIS_LEFT";
     case TOKEN::PARENTHESIS_RIGHT:
@@ -254,26 +282,28 @@ std::string tokenToString(TOKEN t)
         return "ASSIGNMENT";
     case TOKEN::SEMICOLON:
         return "SEMICOLON";
-    case TOKEN::IDENTIFIER:
-        return "IDENTIFIER";
-    case TOKEN::NUMBER:
-        return "NUMBER";
-    case TOKEN::BOOL:
-        return "BOOL";
-    case TOKEN::CHAR:
-        return "CHAR";
-    case TOKEN::DOUBLE64:
-        return "DOUBLE64";
-    case TOKEN::STRING:
-        return "STRING";
+
+    // quotes
     case TOKEN::SINGLE_QUOTE:
         return "SINGLE_QUOTE";
     case TOKEN::DOUBLE_QUOTE:
         return "DOUBLE_QUOTE";
-    default:
+
+    // identifiers and literals
+    case TOKEN::IDENTIFIER:
+        return "IDENTIFIER";
+    case TOKEN::NUMBER:
+        return "NUMBER";
+
+    // fallback
+    case TOKEN::UNKNOWN:
         return "UNKNOWN";
     }
+
+    // Should never get here
+    return "UNKNOWN";
 }
+
 std::string tokenValueToString(std::variant<std::string, int64_t, double, char> val)
 {
     return std::visit([](auto &&arg) -> std::string

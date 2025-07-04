@@ -11,7 +11,6 @@ bool isNumeric(const char c);
 bool isAlphaNumeric(const char c);
 bool isName(const char c);
 bool isWord(const char c);
-bool isOperator(const char c);
 bool isSpace(const char c);
 bool isNewLine(const char c);
 bool isSingleQuote(const char c);
@@ -24,7 +23,6 @@ char getCurrentLetter(const std::string &s, size_t curr);
 std::string getWord(const std::string &s, size_t &curr, size_t &end);
 std::variant<int64_t, double> getNumber(const std::string &s, size_t &curr, size_t &end);
 
-TOKEN getOperatorTokenType(const char c);
 TOKEN getNumberTokenType();
 
 TOKEN getWordTokenType(const std::string &word);

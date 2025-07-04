@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include "../lexer/token.h"
 
 struct lexicalErrors
 {
@@ -8,4 +9,13 @@ struct lexicalErrors
 
     lexicalErrors();
     void handleLexicalError(int lineNo);
+};
+
+struct parsingErrors
+{
+    bool parsingError;
+    std::string message;
+
+    parsingErrors();
+    void handleParsingError(Token t);
 };

@@ -7,6 +7,7 @@
 #include "../error/errorHandle.h"
 #include "myLexer.h"
 #include <stdexcept>
+#include <iostream>
 
 myLexer::myLexer(std::string &s)
 {
@@ -128,17 +129,157 @@ void myLexer::generateTokens()
                 thisIsAnLexicalError(e.what());
             }
         }
-        else if (isOperator(c))
-        {
-            TOKEN tokenType = getOperatorTokenType(c);
-            Token t = Token(tokenType, c, getLineNo());
-            addToken(t);
-            incrementPointer(currentPointer);
-        }
         else
         {
-            // handle error
-            thisIsAnLexicalError("no tokens Matched \"" + std::string(1, c) + "\"");
+            TOKEN tokenType = TOKEN::UNKNOWN;
+            std::string val;
+            switch (c)
+            {
+            case '*':
+                tokenType = TOKEN::MULTIPLY;
+                addToken(Token(tokenType, '*', getLineNo()));
+                incrementPointer(currentPointer);
+                break;
+            case '/':
+                tokenType = TOKEN::DIVIDE;
+                addToken(Token(tokenType, '/', getLineNo()));
+                incrementPointer(currentPointer);
+                break;
+            case '^':
+                tokenType = TOKEN::XOR;
+                addToken(Token(tokenType, '^', getLineNo()));
+                incrementPointer(currentPointer);
+                break;
+            case '(':
+                tokenType = TOKEN::PARENTHESIS_LEFT;
+                addToken(Token(tokenType, '(', getLineNo()));
+                incrementPointer(currentPointer);
+                break;
+            case ')':
+                tokenType = TOKEN::PARENTHESIS_RIGHT;
+                addToken(Token(tokenType, ')', getLineNo()));
+                incrementPointer(currentPointer);
+                break;
+            case '~':
+                tokenType = TOKEN::BNOT;
+                addToken(Token(tokenType, '~', getLineNo()));
+                incrementPointer(currentPointer);
+                break;
+            case ';':
+                tokenType = TOKEN::SEMICOLON;
+                addToken(Token(tokenType, ';', getLineNo()));
+                incrementPointer(currentPointer);
+                break;
+            case '+':
+                val = "+";
+                tokenType = TOKEN::PLUS;
+                incrementPointer(currentPointer);
+                addToken(Token(tokenType, val, getLineNo()));
+                break;
+            case '-':
+                val = "-";
+                tokenType = TOKEN::MINUS;
+                incrementPointer(currentPointer);
+                addToken(Token(tokenType, val, getLineNo()));
+                break;
+            case '=':
+                val = "=";
+                tokenType = TOKEN::ASSIGNMENT;
+                incrementPointer(currentPointer);
+                if (isNotAtEnd(currentPointer, endPointer))
+                {
+                    if (s[currentPointer] == '=')
+                    {
+                        tokenType = TOKEN::EQUAL;
+                        val += '=';
+                        incrementPointer(currentPointer);
+                    }
+                }
+                addToken(Token(tokenType, val, getLineNo()));
+                break;
+            case '>':
+                val = ">";
+                tokenType = TOKEN::GREATER_THAN;
+                incrementPointer(currentPointer);
+                if (isNotAtEnd(currentPointer, endPointer))
+                {
+                    if (s[currentPointer] == '=')
+                    {
+                        tokenType = TOKEN::GREATER_THAN_EQUAL;
+                        val += '=';
+                        incrementPointer(currentPointer);
+                    }
+                }
+                addToken(Token(tokenType, val, getLineNo()));
+                break;
+            case '<':
+                val = "<";
+                tokenType = TOKEN::LESS_THAN;
+                incrementPointer(currentPointer);
+                if (isNotAtEnd(currentPointer, endPointer))
+                {
+                    if (s[currentPointer] == '=')
+                    {
+                        tokenType = TOKEN::LESS_THAN_EQUAL;
+                        val += '=';
+                        incrementPointer(currentPointer);
+                    }
+                }
+                addToken(Token(tokenType, val, getLineNo()));
+                break;
+            case '|':
+                val = "|";
+                tokenType = TOKEN::BOR;
+                incrementPointer(currentPointer);
+                if (isNotAtEnd(currentPointer, endPointer))
+                {
+                    if (s[currentPointer] == '|')
+                    {
+                        tokenType = TOKEN::OR;
+                        val += '|';
+                        incrementPointer(currentPointer);
+                    }
+                }
+                addToken(Token(tokenType, val, getLineNo()));
+                break;
+            case '&':
+                val = "&";
+                tokenType = TOKEN::BAND;
+                incrementPointer(currentPointer);
+                if (isNotAtEnd(currentPointer, endPointer))
+                {
+                    if (s[currentPointer] == '&')
+                    {
+                        tokenType = TOKEN::AND;
+                        val += '&';
+                        incrementPointer(currentPointer);
+                    }
+                }
+                addToken(Token(tokenType, val, getLineNo()));
+                break;
+            case '!':
+                val = "!";
+                tokenType = TOKEN::NOT;
+                incrementPointer(currentPointer);
+                if (isNotAtEnd(currentPointer, endPointer))
+                {
+                    if (s[currentPointer] == '=')
+                    {
+                        tokenType = TOKEN::NOT_EQUAL;
+                        val += '=';
+                        incrementPointer(currentPointer);
+                    }
+                }
+                addToken(Token(tokenType, val, getLineNo()));
+                break;
+            default:
+                break;
+            }
+            if (tokenType == TOKEN::UNKNOWN)
+            {
+                // handle error
+                thisIsAnLexicalError("no tokens Matched \"" + std::string(1, c) + "\"");
+            }
         }
     }
 

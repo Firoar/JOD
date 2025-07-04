@@ -2,7 +2,10 @@
 
 int64 ram=10.1;
 bool krishna=true;
-double64 god=1.0;
-char om='0';
+double64 god=1;
+char om='a';
+bool value= 1.23 | ( 0 && 2) & 1;
 char chant="Jai SRi Ram";
+ram++;
+--ram;
 print(ram);

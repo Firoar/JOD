@@ -25,6 +25,9 @@ enum class TOKEN
     LESS_THAN_EQUAL,
     GREATER_THAN,
     GREATER_THAN_EQUAL,
+    BOR,
+    BAND,
+    BNOT,
 
     // operators
     PLUS,
@@ -43,8 +46,9 @@ enum class TOKEN
 
     //
     IDENTIFIER,
-    NUMBER
+    NUMBER,
 
+    UNKNOWN
 };
 
 struct Token
