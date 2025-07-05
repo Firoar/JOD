@@ -1,10 +1,21 @@
 #pragma once
 #include <variant>
 #include <string>
+#include <variant>
+#include "../lexer/token.h"
 #include <memory>
 #include <vector>
 
 //////////////////////
+// valueType
+enum class ValueType
+{
+    Int64,
+    Double64,
+    String,
+    Char,
+    Bool
+};
 // expressions
 struct Int64Literal
 {
@@ -34,14 +45,14 @@ struct Identifier
 //////////////////
 struct Expression;
 
-struct BinaryExpr
+struct BinaryExpression
 {
     std::string op;
     std::unique_ptr<Expression> left;
     std::unique_ptr<Expression> right;
 };
 
-struct UnaryExpr
+struct UnaryExpression
 {
     std::string op;
     std::unique_ptr<Expression> expr;
@@ -58,8 +69,8 @@ struct Expression
         CharLiteral,
         StringLiteral,
         Identifier,
-        UnaryExpr,
-        BinaryExpr>
+        UnaryExpression,
+        BinaryExpression>
         node;
 };
 
@@ -71,6 +82,13 @@ struct Assignment
     Expression right;
 };
 
+struct VariableDeclaration
+{
+    ValueType typeName;
+    Identifier name;
+    std::unique_ptr<Expression> initializer;
+};
+
 struct PrintStmt
 {
     Expression expr;
@@ -78,10 +96,10 @@ struct PrintStmt
 
 struct Statement
 {
-    std::variant<Assignment, PrintStmt> node;
+    std::variant<Assignment, PrintStmt, VariableDeclaration> node;
 };
 
 struct Statements
 {
-    std::vector<Statement> list;
+    std::vector<Statement> statements;
 };

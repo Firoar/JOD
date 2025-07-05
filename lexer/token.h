@@ -48,7 +48,8 @@ enum class TOKEN
     IDENTIFIER,
     NUMBER,
 
-    UNKNOWN
+    _EOF,
+    UNKNOWN,
 };
 
 struct Token

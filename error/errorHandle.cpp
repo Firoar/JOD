@@ -19,8 +19,7 @@ parsingErrors::parsingErrors()
     message = "";
 }
 
-void parsingErrors::handleParsingError(Token t)
+void parsingErrors::handleParsingError()
 {
-    std::cerr << "Error at line : " << t.line << std::endl;
-    std::cerr << message << std::endl;
+    std::cerr << "Error  : " << message << std::endl;
 }

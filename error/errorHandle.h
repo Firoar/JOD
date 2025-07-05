@@ -17,5 +17,5 @@ struct parsingErrors
     std::string message;
 
     parsingErrors();
-    void handleParsingError(Token t);
+    void handleParsingError();
 };

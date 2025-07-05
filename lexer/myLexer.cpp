@@ -46,6 +46,7 @@ void myLexer::handleLexicalErrorIfAny()
         le.handleLexicalError(getLineNo());
         std::exit(1);
     }
+    tokens.push_back(Token(TOKEN::_EOF, "eof", getLineNo()));
 }
 
 void myLexer::generateTokens()
