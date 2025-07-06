@@ -6,6 +6,5 @@ double64 god=1;
 char om='a';
 bool value= 1.23 | ( 0 && 2) & 1;
 char chant="Jai SRi Ram";
-ram++;
---ram;
+
 print(ram);

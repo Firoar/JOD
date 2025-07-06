@@ -14,7 +14,34 @@ enum class ValueType
     Double64,
     String,
     Char,
-    Bool
+    Bool,
+};
+enum class UnaryOperatorType
+{
+    NOT,
+    BNOT,
+    PLUS,
+    MINUS,
+};
+enum class BinaryOpeartorType
+{
+    PLUS,
+    MINUS,
+    AND,
+    OR,
+    BAND,
+    BOR,
+    XOR,
+    MULTIPLY,
+    DIVIDE,
+    MODULO,
+    LESS_THAN,
+    LESS_THAN_EQUAL,
+    GREATER_THAN,
+    GREATER_THAN_EQUAL,
+    EQUAL,
+    NOT_EQUAL,
+
 };
 // expressions
 struct Int64Literal
@@ -47,14 +74,14 @@ struct Expression;
 
 struct BinaryExpression
 {
-    std::string op;
+    BinaryOpeartorType op;
     std::unique_ptr<Expression> left;
     std::unique_ptr<Expression> right;
 };
 
 struct UnaryExpression
 {
-    std::string op;
+    UnaryOperatorType op;
     std::unique_ptr<Expression> expr;
 };
 
@@ -79,7 +106,7 @@ struct Expression
 struct Assignment
 {
     Identifier left;
-    Expression right;
+    std::unique_ptr<Expression> right;
 };
 
 struct VariableDeclaration
@@ -89,14 +116,14 @@ struct VariableDeclaration
     std::unique_ptr<Expression> initializer;
 };
 
-struct PrintStmt
+struct PrintStatement
 {
-    Expression expr;
+    std::unique_ptr<Expression> expression;
 };
 
 struct Statement
 {
-    std::variant<Assignment, PrintStmt, VariableDeclaration> node;
+    std::variant<Assignment, PrintStatement, VariableDeclaration> node;
 };
 
 struct Statements

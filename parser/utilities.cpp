@@ -1,20 +1,24 @@
 #include "../lexer/token.h"
 #include "utilities.h"
+#include "myParser.h"
 #include <vector>
 #include <string>
 
-template <typename... Args>
-bool isSameType(TOKEN a, Args... args)
+bool isSameType(TOKEN &a, std::initializer_list<TOKEN> validTypes)
 {
-    std::vector<TOKEN> vec{args...};
-    for (auto it : vec)
-        if (it == a)
+    for (const auto it : validTypes)
+    {
+        if (a == it)
             return true;
+    }
     return false;
 }
-bool isNotSemiColon(Token &a)
+void isNotSemiColon(Token &a, std::string msg)
 {
-    return a.type != TOKEN::SEMICOLON;
+    if (a.type != TOKEN::SEMICOLON)
+    {
+        throw std::runtime_error(msg);
+    }
 }
 bool isValidVariableType(Token &t)
 {
@@ -22,7 +26,14 @@ bool isValidVariableType(Token &t)
     {
         return true;
     }
-    throw std::runtime_error("Expected Valid VariableType at line : " + std::to_string(t.line));
+    return false;
+}
+bool isValidBuiltInFunctionType(Token &t)
+{
+    // as of now i only support print
+    if (t.type == TOKEN::PRINT)
+        return true;
+    throw std::runtime_error("Expected Valid Built-In function type ast line : " + std::to_string(t.line));
 }
 ValueType getValueType(Token &t)
 {

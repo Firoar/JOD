@@ -55,10 +55,10 @@ enum class TOKEN
 struct Token
 {
     TOKEN type;
-    std::variant<std::string, int64_t, double, char> value;
+    std::variant<std::string, int64_t, double, char, bool> value;
     int line;
 
-    Token(TOKEN t, std::variant<std::string, int64_t, double, char> val, int l)
+    Token(TOKEN t, std::variant<std::string, int64_t, double, char, bool> val, int l)
     {
         type = t;
         value = val;

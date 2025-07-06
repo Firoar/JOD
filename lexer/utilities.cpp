@@ -268,10 +268,6 @@ std::string tokenToString(TOKEN t)
         return "DIVIDE";
     case TOKEN::MODULO:
         return "MODULO";
-    case TOKEN::INCREMENT:
-        return "INCREMENT";
-    case TOKEN::DECREMENT:
-        return "DECREMENT";
 
     // punctuation
     case TOKEN::PARENTHESIS_LEFT:
@@ -295,6 +291,9 @@ std::string tokenToString(TOKEN t)
     case TOKEN::NUMBER:
         return "NUMBER";
 
+    case TOKEN::_EOF:
+        return "_EOF";
+
     // fallback
     case TOKEN::UNKNOWN:
         return "UNKNOWN";
@@ -304,7 +303,7 @@ std::string tokenToString(TOKEN t)
     return "UNKNOWN";
 }
 
-std::string tokenValueToString(std::variant<std::string, int64_t, double, char> val)
+std::string tokenValueToString(std::variant<std::string, int64_t, double, char, bool> val)
 {
     return std::visit([](auto &&arg) -> std::string
                       {
@@ -322,6 +321,10 @@ std::string tokenValueToString(std::variant<std::string, int64_t, double, char> 
             return std::to_string(arg);
         }
         else if constexpr (std::is_same_v<T, char>)
+        {
+            return std::string(1, arg);
+        }
+        else if constexpr (std::is_same_v<T, bool>)
         {
             return std::string(1, arg);
         }

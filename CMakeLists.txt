@@ -5,7 +5,7 @@ project(my_compiler)
 
 set(CMAKE_CXX_STANDARD 17)
 
-set(SOURCES main.cpp lexer/myLexer.cpp error/errorHandle.cpp lexer/utilities.cpp parser/myParser.cpp parser/utilities.cpp )
+set(SOURCES main.cpp lexer/myLexer.cpp error/errorHandle.cpp lexer/utilities.cpp )
 
 add_executable(my_compiler ${SOURCES})
 
