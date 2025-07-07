@@ -2,12 +2,14 @@
 #include "../lexer/token.h"
 #include "../ast/ast.h"
 #include "myParser.h"
+#include <iostream>
 #include <iterator>
 #include <list>
 #include <vector>
 #include "utilities.h"
 #include "utilities.h"
 #include <utility>
+#include "../preetyPrint/preetyPrint.h"
 
 myParser::myParser(std::list<Token> &tokns)
 {
@@ -108,7 +110,7 @@ void myParser::parseAssignmentStmt()
 
         Statement st;
         st.node = std::move(asgn);
-        allStatementsNode.statements.push_back(st);
+        allStatementsNode.statements.push_back(std::move(st));
     }
     catch (const std::runtime_error &e)
     {
@@ -156,7 +158,7 @@ void myParser::parseVariableDeclarationStmt()
 
         Statement st;
         st.node = std::move(vd);
-        allStatementsNode.statements.push_back(st);
+        allStatementsNode.statements.push_back(std::move(st));
     }
     catch (const std::runtime_error &e)
     {
@@ -177,9 +179,10 @@ void myParser::parsePrintStmt()
         PrintStatement ps;
         ps.expression = parseExpression({TOKEN::PARENTHESIS_RIGHT});
         consumeToken({TOKEN::PARENTHESIS_RIGHT}, "Expected ')' for print at line : " + std::to_string(current->line));
+        consumeToken({TOKEN::SEMICOLON}, "Expected ';' after variable declaration at line : " + std::to_string(current->line));
         Statement st;
         st.node = std::move(ps);
-        allStatementsNode.statements.push_back(st);
+        allStatementsNode.statements.push_back(std::move(st));
     }
     catch (const std::exception &e)
     {
@@ -218,34 +221,229 @@ std::unique_ptr<Expression> myParser::parseExpression(std::initializer_list<TOKE
 
     return parseOrExpression(stopTokens);
 }
+
 std::unique_ptr<Expression> myParser::parseOrExpression(std::initializer_list<TOKEN> stopTokens)
 {
-    return parseAndExpression(stopTokens);
+    // ||
+    if (isStopToken(stopTokens))
+        return nullptr;
+    auto left = parseAndExpression(stopTokens);
+    while (true)
+    {
+        isNotTheEnd();
+        if (isStopToken(stopTokens))
+            break;
+        BinaryOpeartorType op;
+        if (current->type == TOKEN::OR)
+        {
+            op = BinaryOpeartorType::OR;
+        }
+        else
+        {
+            break;
+        }
+        consume();
+        auto right = parseAndExpression(stopTokens);
+        auto newLeft = std::make_unique<Expression>();
+        BinaryExpression be;
+        be.op = op;
+        be.left = std::move(left);
+        be.right = std::move(right);
+        newLeft->node = std::move(be);
+        left = std::move(newLeft);
+    }
+
+    return left;
 }
+
 std::unique_ptr<Expression> myParser::parseAndExpression(std::initializer_list<TOKEN> stopTokens)
 {
-    return parseBitwiseOrExpression(stopTokens);
+    // &&
+    if (isStopToken(stopTokens))
+        return nullptr;
+    auto left = parseBitwiseOrExpression(stopTokens);
+
+    while (true)
+    {
+        isNotTheEnd();
+        if (isStopToken(stopTokens))
+            break;
+        BinaryOpeartorType op;
+        if (current->type == TOKEN::AND)
+        {
+            op = BinaryOpeartorType::AND;
+        }
+        else
+        {
+            break;
+        }
+        consume();
+        auto right = parseBitwiseOrExpression(stopTokens);
+        auto newLeft = std::make_unique<Expression>();
+        BinaryExpression be;
+        be.op = op;
+        be.left = std::move(left);
+        be.right = std::move(right);
+        newLeft->node = std::move(be);
+        left = std::move(newLeft);
+    }
+    return left;
 }
+
 std::unique_ptr<Expression> myParser::parseBitwiseOrExpression(std::initializer_list<TOKEN> stopTokens)
 {
-    return parseBitwiseAndExpression(stopTokens);
+    //  |
+    if (isStopToken(stopTokens))
+        return nullptr;
+    auto left = parseBitwiseAndExpression(stopTokens);
+    while (true)
+    {
+        isNotTheEnd();
+        if (isStopToken(stopTokens))
+            break;
+        BinaryOpeartorType op;
+        if (current->type == TOKEN::BOR)
+        {
+            op = BinaryOpeartorType::BOR;
+        }
+        else
+        {
+            break;
+        }
+        consume();
+        auto right = parseBitwiseAndExpression(stopTokens);
+        auto newLeft = std::make_unique<Expression>();
+        BinaryExpression be;
+        be.op = op;
+        be.left = std::move(left);
+        be.right = std::move(right);
+        newLeft->node = std::move(be);
+        left = std::move(newLeft);
+    }
+    return left;
 }
+
 std::unique_ptr<Expression> myParser::parseBitwiseAndExpression(std::initializer_list<TOKEN> stopTokens)
 {
-    return parseEqualityExpression(stopTokens);
+    // &
+    if (isStopToken(stopTokens))
+        return nullptr;
+
+    auto left = parseEqualityExpression(stopTokens);
+    while (true)
+    {
+        isNotTheEnd();
+        if (isStopToken(stopTokens))
+            break;
+        BinaryOpeartorType op;
+        if (current->type == TOKEN::BAND)
+        {
+            op = BinaryOpeartorType::BAND;
+        }
+        else
+        {
+            break;
+        }
+        consume();
+        auto right = parseEqualityExpression(stopTokens);
+        auto newLeft = std::make_unique<Expression>();
+        BinaryExpression be;
+        be.op = op;
+        be.left = std::move(left);
+        be.right = std::move(right);
+        newLeft->node = std::move(be);
+        left = std::move(newLeft);
+    }
+    return left;
 }
+
 std::unique_ptr<Expression> myParser::parseEqualityExpression(std::initializer_list<TOKEN> stopTokens)
 {
-    return parseRelationalExpression(stopTokens);
+    // == and !=
+    if (isStopToken(stopTokens))
+        return nullptr;
+
+    auto left = parseRelationalExpression(stopTokens);
+    while (true)
+    {
+        isNotTheEnd();
+        if (isStopToken(stopTokens))
+            break;
+        BinaryOpeartorType op;
+        if (current->type == TOKEN::EQUAL)
+        {
+            op = BinaryOpeartorType::EQUAL;
+        }
+        else if (current->type == TOKEN::NOT_EQUAL)
+        {
+            op = BinaryOpeartorType::NOT_EQUAL;
+        }
+        else
+        {
+            break;
+        }
+        consume();
+        auto right = parseRelationalExpression(stopTokens);
+        auto newLeft = std::make_unique<Expression>();
+        BinaryExpression be;
+        be.op = op;
+        be.left = std::move(left);
+        be.right = std::move(right);
+        newLeft->node = std::move(be);
+        left = std::move(newLeft);
+    }
+    return left;
 }
+
 std::unique_ptr<Expression> myParser::parseRelationalExpression(std::initializer_list<TOKEN> stopTokens)
 {
-    return parseAdditiveExpression(stopTokens);
+    // > and >= and < and <=
+    if (isStopToken(stopTokens))
+        return nullptr;
+
+    auto left = parseAdditiveExpression(stopTokens);
+    while (true)
+    {
+        isNotTheEnd();
+        if (isStopToken(stopTokens))
+            break;
+        BinaryOpeartorType op;
+        if (current->type == TOKEN::GREATER_THAN)
+        {
+            op = BinaryOpeartorType::GREATER_THAN;
+        }
+        else if (current->type == TOKEN::GREATER_THAN_EQUAL)
+        {
+            op = BinaryOpeartorType::GREATER_THAN_EQUAL;
+        }
+        else if (current->type == TOKEN::LESS_THAN)
+        {
+            op = BinaryOpeartorType::LESS_THAN;
+        }
+        else if (current->type == TOKEN::LESS_THAN_EQUAL)
+        {
+            op = BinaryOpeartorType::LESS_THAN_EQUAL;
+        }
+        else
+        {
+            break;
+        }
+        consume();
+        auto right = parseAdditiveExpression(stopTokens);
+        auto newLeft = std::make_unique<Expression>();
+        BinaryExpression be;
+        be.op = op;
+        be.left = std::move(left);
+        be.right = std::move(right);
+        newLeft->node = std::move(be);
+        left = std::move(newLeft);
+    }
+    return left;
 }
 
 std::unique_ptr<Expression> myParser::parseAdditiveExpression(std::initializer_list<TOKEN> stopTokens)
 {
-    // + or -
+    // + and -
     if (isStopToken(stopTokens))
         return nullptr;
 
@@ -456,9 +654,10 @@ std::unique_ptr<Expression> myParser::parsePrimaryExpression(std::initializer_li
 
 void myParser::generateAst()
 {
-    while (!tokens.empty())
+    while (current->type != TOKEN::_EOF)
     {
-        Token currentToken = tokens.front();
+        Token currentToken = *current;
+        preetyPrintSingleToken(currentToken);
 
         if (isSameType(currentToken.type, {TOKEN::INT64, TOKEN::DOUBLE64, TOKEN::CHAR, TOKEN::STRING, TOKEN::BOOL}))
         {
@@ -471,6 +670,11 @@ void myParser::generateAst()
         else if (isSameType(currentToken.type, {TOKEN::PRINT}))
         {
             parsePrintStmt();
+        }
+        else
+        {
+            preetyPrintSingleToken(currentToken);
+            throw std::runtime_error("Unexpected token at line: " + std::to_string(currentToken.line));
         }
     }
 }

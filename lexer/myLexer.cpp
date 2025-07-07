@@ -75,8 +75,21 @@ void myLexer::generateTokens()
         {
             std::string word = getWord(s, currentPointer, endPointer);
             TOKEN tokenType = getWordTokenType(word);
-            Token t = Token(tokenType, word, getLineNo());
-            addToken(t);
+            if (tokenType == TOKEN::TRUE)
+            {
+                Token t = Token(tokenType, true, getLineNo());
+                addToken(t);
+            }
+            else if (tokenType == TOKEN::FALSE)
+            {
+                Token t = Token(tokenType, false, getLineNo());
+                addToken(t);
+            }
+            else
+            {
+                Token t = Token(tokenType, word, getLineNo());
+                addToken(t);
+            }
         }
         else if (isNumeric(c))
         {

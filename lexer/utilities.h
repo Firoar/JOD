@@ -27,7 +27,5 @@ TOKEN getNumberTokenType();
 
 TOKEN getWordTokenType(const std::string &word);
 
-std::string tokenToString(TOKEN t);
-std::string tokenValueToString(std::variant<std::string, int64_t, double, char, bool> val);
 char getCharValue(std::string &s, size_t &curr, size_t &end);
 std::string getStringValue(std::string &s, size_t &curr, size_t &end);

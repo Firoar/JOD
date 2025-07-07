@@ -1,7 +1,8 @@
 #include <iostream>
 #include "./lexer/myLexer.h"
 #include "./lexer/token.h"
-#include "./lexer/utilities.h"
+#include "./parser/myParser.h"
+#include "./preetyPrint/preetyPrint.h"
 #include <fstream>
 #include <cstdlib>
 
@@ -30,8 +31,13 @@ int main()
     struct myLexer l = myLexer(test_string);
     l.generateTokens();
 
-    for (Token t : l.tokens)
-    {
-        std::cout << "Type : " << tokenToString(t.type) << " Value : " << tokenValueToString(t.value) << " line : " << t.line << std::endl;
-    }
+    preetyPrintTokens(l.tokens);
+
+    std::cout << "***************************************" << std::endl;
+    std::cout << "Started parsing" << std::endl;
+    struct myParser p = myParser(l.tokens);
+    p.generateAst();
+
+    std::cout << "Finished parsing" << std::endl;
+    std::cout << "***************************************" << std::endl;
 }

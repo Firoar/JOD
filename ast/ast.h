@@ -124,6 +124,16 @@ struct PrintStatement
 struct Statement
 {
     std::variant<Assignment, PrintStatement, VariableDeclaration> node;
+
+    Statement() = default;
+
+    // Allow move
+    Statement(Statement &&) = default;
+    Statement &operator=(Statement &&) = default;
+
+    // Forbid copy
+    Statement(const Statement &) = delete;
+    Statement &operator=(const Statement &) = delete;
 };
 
 struct Statements

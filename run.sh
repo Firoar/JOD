@@ -16,6 +16,7 @@ if [ -x "$.{EXE}" ]; then
 fi
 
 cmake ..
+# make VERBOSE=1
 make
 
 cd ..

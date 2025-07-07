@@ -27,16 +27,16 @@ struct myParser
     void handleParserErrorIfAny();
     std::list<Token>::iterator consume();
     void consumeToken(std::initializer_list<TOKEN> expectedTypes, const std::string &msg);
-    bool myParser::isStopToken(std::initializer_list<TOKEN> stopTokens);
+    bool isStopToken(std::initializer_list<TOKEN> stopTokens);
     /////////////////////////
     std::unique_ptr<Expression> parseOrExpression(std::initializer_list<TOKEN> stopTokens);
-    std::unique_ptr<Expression> myParser::parseAndExpression(std::initializer_list<TOKEN> stopTokens);
-    std::unique_ptr<Expression> myParser::parseBitwiseOrExpression(std::initializer_list<TOKEN> stopTokens);
-    std::unique_ptr<Expression> myParser::parseBitwiseAndExpression(std::initializer_list<TOKEN> stopTokens);
-    std::unique_ptr<Expression> myParser::parseEqualityExpression(std::initializer_list<TOKEN> stopTokens);
-    std::unique_ptr<Expression> myParser::parseRelationalExpression(std::initializer_list<TOKEN> stopTokens);
-    std::unique_ptr<Expression> myParser::parseAdditiveExpression(std::initializer_list<TOKEN> stopTokens);
-    std::unique_ptr<Expression> myParser::parseMultiplicativeExpression(std::initializer_list<TOKEN> stopTokens);
-    std::unique_ptr<Expression> myParser::parseUnaryExpression(std::initializer_list<TOKEN> stopTokens);
-    std::unique_ptr<Expression> myParser::parsePrimaryExpression(std::initializer_list<TOKEN> stopTokens);
+    std::unique_ptr<Expression> parseAndExpression(std::initializer_list<TOKEN> stopTokens);
+    std::unique_ptr<Expression> parseBitwiseOrExpression(std::initializer_list<TOKEN> stopTokens);
+    std::unique_ptr<Expression> parseBitwiseAndExpression(std::initializer_list<TOKEN> stopTokens);
+    std::unique_ptr<Expression> parseEqualityExpression(std::initializer_list<TOKEN> stopTokens);
+    std::unique_ptr<Expression> parseRelationalExpression(std::initializer_list<TOKEN> stopTokens);
+    std::unique_ptr<Expression> parseAdditiveExpression(std::initializer_list<TOKEN> stopTokens);
+    std::unique_ptr<Expression> parseMultiplicativeExpression(std::initializer_list<TOKEN> stopTokens);
+    std::unique_ptr<Expression> parseUnaryExpression(std::initializer_list<TOKEN> stopTokens);
+    std::unique_ptr<Expression> parsePrimaryExpression(std::initializer_list<TOKEN> stopTokens);
 };
