@@ -40,4 +40,5 @@ int main()
 
     std::cout << "Finished parsing" << std::endl;
     std::cout << "***************************************" << std::endl;
+    preetyPrintStatements(p.allStatementsNode);
 }

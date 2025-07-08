@@ -3,6 +3,7 @@
 #include "../parser/myParser.h"
 #include <string>
 #include <variant>
+#include <cassert>
 #include <list>
 #include <iostream>
 
@@ -140,7 +141,249 @@ void preetyPrintTokens(std::list<Token> &tokens)
         std::cout << "Type : " << tokenToString(t.type) << " Value : " << tokenValueToString(t.value) << " line : " << t.line << std::endl;
     }
 }
+
 void preetyPrintSingleToken(Token &t)
 {
     std::cout << "Type : " << tokenToString(t.type) << " Value : " << tokenValueToString(t.value) << " line : " << t.line << std::endl;
+}
+
+std::string printSpace(int times)
+{
+    std::string space = "";
+    for (int i = 1; i <= times; i++)
+    {
+        space += " ";
+    }
+    return space;
+}
+
+void preetyPrintIdentifier(Identifier &id, int spaceValue)
+{
+    std::cout << printSpace(spaceValue) << "<Identifier> " << id.value << " </Identifier>" << std::endl;
+}
+
+void preetyPrintInt64Literal(Int64Literal &i64, int spaceValue)
+{
+    std::cout << printSpace(spaceValue) << "<Int64> " << i64.value << " </Int64>" << std::endl;
+}
+
+void preetyPrintBoolLiteral(BoolLiteral &b, int spaceValue)
+{
+    std::cout << printSpace(spaceValue) << "<Bool> " << b.value << " </Bool>" << std::endl;
+}
+
+void preetyPrintDouble64Literal(Double64Literal &d64, int spaceValue)
+{
+    std::cout << printSpace(spaceValue) << "<Double64> " << d64.value << " </Double64>" << std::endl;
+}
+
+void preetyPrintCharLiteral(CharLiteral &c, int spaceValue)
+{
+    std::cout << printSpace(spaceValue) << "<Char> " << c.value << " </Char>" << std::endl;
+}
+
+void preetyPrintStringLiteral(StringLiteral &s, int spaceValue)
+{
+    std::cout << printSpace(spaceValue) << "<String> " << s.value << " </String>" << std::endl;
+}
+
+void preetyPrintBinaryOperatorType(BinaryOpeartorType bop, int spaceValue)
+{
+    std::string op = "NOT_FOUND";
+    if (bop == BinaryOpeartorType::AND)
+        op = "&&";
+    else if (bop == BinaryOpeartorType::BAND)
+        op = "&";
+    else if (bop == BinaryOpeartorType::BOR)
+        op = "|";
+    else if (bop == BinaryOpeartorType::DIVIDE)
+        op = "/";
+    else if (bop == BinaryOpeartorType::EQUAL)
+        op = "==";
+    else if (bop == BinaryOpeartorType::GREATER_THAN)
+        op = ">";
+    else if (bop == BinaryOpeartorType::GREATER_THAN_EQUAL)
+        op = ">=";
+    else if (bop == BinaryOpeartorType::LESS_THAN)
+        op = "<";
+    else if (bop == BinaryOpeartorType::LESS_THAN_EQUAL)
+        op = "<=";
+    else if (bop == BinaryOpeartorType::MINUS)
+        op = "-";
+    else if (bop == BinaryOpeartorType::MODULO)
+        op = "%";
+    else if (bop == BinaryOpeartorType::MULTIPLY)
+        op = "*";
+    else if (bop == BinaryOpeartorType::NOT_EQUAL)
+        op = "!=";
+    else if (bop == BinaryOpeartorType::OR)
+        op = "||";
+    else if (bop == BinaryOpeartorType::PLUS)
+        op = "+";
+    else if (bop == BinaryOpeartorType::XOR)
+        op = "^";
+
+    std::cout << printSpace(spaceValue) << "<BinaryOperator> " << op << " </BinaryOperator>" << std::endl;
+}
+
+void preetyPrintUnaryOperatorType(UnaryOperatorType uop, int spaceValue)
+{
+    std::string op = "NOT_FOUND";
+    if (uop == UnaryOperatorType::BNOT)
+        op = "~";
+    else if (uop == UnaryOperatorType::MINUS)
+        op = "-";
+    else if (uop == UnaryOperatorType::NOT)
+        op = "!";
+    else if (uop == UnaryOperatorType::PLUS)
+        op = "+";
+
+    std::cout << printSpace(spaceValue) << "<UnaryOperator> " << op << " </UnaryOperator>" << std::endl;
+}
+
+void preetyPrintBinaryExpression(BinaryExpression &be, int spaceValue)
+{
+    std::cout << printSpace(spaceValue) << "<BinaryExpression>" << std::endl;
+    if (be.left)
+    {
+        preetyPrintExpression(*be.left, spaceValue + 3);
+    }
+    preetyPrintBinaryOperatorType(be.op, spaceValue + 3);
+    if (be.right)
+    {
+        preetyPrintExpression(*be.right, spaceValue + 3);
+    }
+    std::cout << printSpace(spaceValue) << "</BinaryExpression>" << std::endl;
+}
+
+void preetyPrintUnaryExpression(UnaryExpression &ue, int spaceValue)
+{
+    std::cout << printSpace(spaceValue) << "<UnaryExpression>" << std::endl;
+    preetyPrintUnaryOperatorType(ue.op, spaceValue + 3);
+    if (ue.expr)
+    {
+        preetyPrintExpression(*ue.expr, spaceValue + 3);
+    }
+    std::cout << printSpace(spaceValue) << "</UnaryExpression>" << std::endl;
+}
+
+void preetyPrintValueType(ValueType &vt, int spaceValue)
+{
+    std::string val;
+    if (vt == ValueType::Bool)
+        val = "BOOL";
+    else if (vt == ValueType::Char)
+        val = "CHAR";
+    else if (vt == ValueType::Double64)
+        val = "DOUBLE64";
+    else if (vt == ValueType::Int64)
+        val = "INT64";
+    else if (vt == ValueType::String)
+        val = "STRING";
+    std::cout << printSpace(spaceValue) << "<ValueType> " << val << " </ValueType>" << std::endl;
+}
+
+void preetyPrintExpression(Expression &e, int spaceValue)
+{
+    if (std::holds_alternative<BinaryExpression>(e.node))
+    {
+        preetyPrintBinaryExpression(std::get<BinaryExpression>(e.node), spaceValue);
+    }
+    else if (std::holds_alternative<UnaryExpression>(e.node))
+    {
+        preetyPrintUnaryExpression(std::get<UnaryExpression>(e.node), spaceValue);
+    }
+    else if (std::holds_alternative<Identifier>(e.node))
+    {
+        preetyPrintIdentifier(std::get<Identifier>(e.node), spaceValue);
+    }
+    else if (std::holds_alternative<StringLiteral>(e.node))
+    {
+        preetyPrintStringLiteral(std::get<StringLiteral>(e.node), spaceValue);
+    }
+    else if (std::holds_alternative<CharLiteral>(e.node))
+    {
+        preetyPrintCharLiteral(std::get<CharLiteral>(e.node), spaceValue);
+    }
+    else if (std::holds_alternative<BoolLiteral>(e.node))
+    {
+        preetyPrintBoolLiteral(std::get<BoolLiteral>(e.node), spaceValue);
+    }
+    else if (std::holds_alternative<Double64Literal>(e.node))
+    {
+        preetyPrintDouble64Literal(std::get<Double64Literal>(e.node), spaceValue);
+    }
+    else if (std::holds_alternative<Int64Literal>(e.node))
+    {
+        preetyPrintInt64Literal(std::get<Int64Literal>(e.node), spaceValue);
+    }
+}
+
+void preetyPrintAssignment(Assignment &as, int spaceValue)
+{
+    std::cout << printSpace(spaceValue) << "<Assignment>" << std::endl;
+    preetyPrintIdentifier(as.left, spaceValue + 3);
+    if (as.right)
+    {
+        preetyPrintExpression(*as.right, spaceValue + 3);
+    }
+    std::cout << printSpace(spaceValue) << "</Assignment>" << std::endl;
+}
+
+void preetyPrintVariableDeclaration(VariableDeclaration &vd, int spaceValue)
+{
+    std::cout << printSpace(spaceValue) << "<VariableDeclaration>" << std::endl;
+    preetyPrintValueType(vd.typeName, spaceValue + 3);
+    preetyPrintIdentifier(vd.name, spaceValue + 3);
+    if (vd.initializer)
+    {
+        preetyPrintExpression(*vd.initializer, spaceValue + 3);
+    }
+    std::cout << printSpace(spaceValue) << "</VariableDeclaration>" << std::endl;
+}
+
+void preetyPrintPrintStatement(PrintStatement &ps, int spaceValue)
+{
+    std::cout << printSpace(spaceValue) << "<PrintStatement>" << std::endl;
+    if (ps.expression)
+    {
+        preetyPrintExpression(*ps.expression, spaceValue + 3);
+    }
+    std::cout << printSpace(spaceValue) << "</PrintStatement>" << std::endl;
+}
+
+void preetyPrintStatement(Statement &st)
+{
+    if (std::holds_alternative<Assignment>(st.node))
+    {
+        std::cout << std::endl;
+        preetyPrintAssignment(std::get<Assignment>(st.node), 0);
+        std::cout << std::endl;
+    }
+    else if (std::holds_alternative<VariableDeclaration>(st.node))
+    {
+        std::cout << std::endl;
+        preetyPrintVariableDeclaration(std::get<VariableDeclaration>(st.node), 0);
+        std::cout << std::endl;
+    }
+    else if (std::holds_alternative<PrintStatement>(st.node))
+    {
+        std::cout << std::endl;
+        preetyPrintPrintStatement(std::get<PrintStatement>(st.node), 0);
+        std::cout << std::endl;
+    }
+    else
+    {
+        std::cout << std::endl;
+        std::cout << "NOT FOUND APPROPRIATE STATEMENT" << std::endl;
+        std::cout << std::endl;
+    }
+}
+
+void preetyPrintStatements(Statements &sts)
+{
+    for (auto &st : sts.statements)
+    {
+        preetyPrintStatement(st);
+    }
 }

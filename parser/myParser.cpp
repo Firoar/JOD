@@ -26,6 +26,7 @@ std::list<Token>::iterator myParser::consume()
     ++current;
     return current;
 }
+
 bool myParser::isStopToken(std::initializer_list<TOKEN> stopTokens)
 {
     for (TOKEN t : stopTokens)
@@ -71,11 +72,13 @@ void myParser::handleParserErrorIfAny()
         std::exit(1);
     }
 }
+
 void myParser::thisIsAnParsingError(std::string msg)
 {
     pe.parsingError = true;
     pe.message = msg;
 }
+
 void myParser::parseAssignmentStmt()
 {
     /*
@@ -93,7 +96,6 @@ void myParser::parseAssignmentStmt()
 
         Identifier id;
         id.value = std::get<std::string>(idToken.value);
-        consume();
 
         isNotTheEnd();
 
@@ -105,12 +107,10 @@ void myParser::parseAssignmentStmt()
             consume();
             asgn.right = parseExpression({TOKEN::SEMICOLON});
         }
-
-        consumeToken({TOKEN::SEMICOLON}, "Expected ';' after assignment at line : " + std::to_string(current->line));
-
         Statement st;
         st.node = std::move(asgn);
         allStatementsNode.statements.push_back(std::move(st));
+        consumeToken({TOKEN::SEMICOLON}, "Expected ';' after assignment at line : " + std::to_string(current->line));
     }
     catch (const std::runtime_error &e)
     {
@@ -189,6 +189,7 @@ void myParser::parsePrintStmt()
         thisIsAnParsingError(e.what());
     }
 }
+
 std::unique_ptr<Expression> myParser::parseExpression(std::initializer_list<TOKEN> stopTokens)
 {
 
@@ -654,27 +655,35 @@ std::unique_ptr<Expression> myParser::parsePrimaryExpression(std::initializer_li
 
 void myParser::generateAst()
 {
-    while (current->type != TOKEN::_EOF)
+    try
     {
-        Token currentToken = *current;
-        preetyPrintSingleToken(currentToken);
-
-        if (isSameType(currentToken.type, {TOKEN::INT64, TOKEN::DOUBLE64, TOKEN::CHAR, TOKEN::STRING, TOKEN::BOOL}))
+        while (!isSameType(current->type, {TOKEN::_EOF}))
         {
-            parseVariableDeclarationStmt();
-        }
-        else if (isSameType(currentToken.type, {TOKEN::IDENTIFIER}))
-        {
-            parseAssignmentStmt();
-        }
-        else if (isSameType(currentToken.type, {TOKEN::PRINT}))
-        {
-            parsePrintStmt();
-        }
-        else
-        {
+            Token currentToken = *current;
             preetyPrintSingleToken(currentToken);
-            throw std::runtime_error("Unexpected token at line: " + std::to_string(currentToken.line));
+
+            if (isSameType(currentToken.type, {TOKEN::INT64, TOKEN::DOUBLE64, TOKEN::CHAR, TOKEN::STRING, TOKEN::BOOL}))
+            {
+                parseVariableDeclarationStmt();
+            }
+            else if (isSameType(currentToken.type, {TOKEN::IDENTIFIER}))
+            {
+                parseAssignmentStmt();
+            }
+            else if (isSameType(currentToken.type, {TOKEN::PRINT}))
+            {
+                parsePrintStmt();
+            }
+            else
+            {
+                preetyPrintSingleToken(currentToken);
+                throw std::runtime_error("Unexpected token at line: " + std::to_string(currentToken.line) + "  value : " + tokenValueToString(currentToken.value));
+            }
         }
+    }
+    catch (const std::runtime_error &e)
+    {
+        thisIsAnParsingError(e.what());
+        handleParserErrorIfAny();
     }
 }
