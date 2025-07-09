@@ -7,6 +7,9 @@
 #include <stdexcept>
 
 const std::unordered_map<std::string, TOKEN> keywordsMap = {
+    {"if", TOKEN::IF},
+    {"elif", TOKEN::ELIF},
+    {"else", TOKEN::ELSE},
     {"bool", TOKEN::BOOL},
     {"char", TOKEN::CHAR},
     {"true", TOKEN::TRUE},

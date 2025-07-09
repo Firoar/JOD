@@ -19,6 +19,8 @@ struct myParser
     myParser(std::list<Token> &tok);
     void parseAssignmentStmt();
     void parseVariableDeclarationStmt();
+    void parseIfStatement();
+    Statements parseBody(std::initializer_list<TOKEN> stopTokens);
     void parsePrintStmt();
     std::unique_ptr<Expression> parseExpression(std::initializer_list<TOKEN> stopTokens);
     void generateAst();
@@ -28,6 +30,7 @@ struct myParser
     std::list<Token>::iterator consume();
     void consumeToken(std::initializer_list<TOKEN> expectedTypes, const std::string &msg);
     bool isStopToken(std::initializer_list<TOKEN> stopTokens);
+    Statement parseSingleStatement();
     /////////////////////////
     std::unique_ptr<Expression> parseOrExpression(std::initializer_list<TOKEN> stopTokens);
     std::unique_ptr<Expression> parseAndExpression(std::initializer_list<TOKEN> stopTokens);

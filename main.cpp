@@ -33,12 +33,12 @@ int main()
 
     preetyPrintTokens(l.tokens);
 
-    std::cout << "***************************************" << std::endl;
-    std::cout << "Started parsing" << std::endl;
-    struct myParser p = myParser(l.tokens);
-    p.generateAst();
+    // std::cout << "***************************************" << std::endl;
+    // std::cout << "Started parsing" << std::endl;
+    // struct myParser p = myParser(l.tokens);
+    // p.generateAst();
 
-    std::cout << "Finished parsing" << std::endl;
-    std::cout << "***************************************" << std::endl;
-    preetyPrintStatements(p.allStatementsNode);
+    // std::cout << "Finished parsing" << std::endl;
+    // std::cout << "***************************************" << std::endl;
+    // preetyPrintStatements(p.allStatementsNode);
 }

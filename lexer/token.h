@@ -14,6 +14,9 @@ enum class TOKEN
     TRUE,
     FALSE,
     PRINT,
+    IF,
+    ELIF,
+    ELSE,
 
     AND,
     XOR,
@@ -38,6 +41,8 @@ enum class TOKEN
 
     PARENTHESIS_LEFT,
     PARENTHESIS_RIGHT,
+    CURLY_LEFT,
+    CURLY_RIGHT,
     ASSIGNMENT,
     SEMICOLON,
 

@@ -174,6 +174,16 @@ void myLexer::generateTokens()
                 addToken(Token(tokenType, ')', getLineNo()));
                 incrementPointer(currentPointer);
                 break;
+            case '{':
+                tokenType = TOKEN::CURLY_LEFT;
+                addToken(Token(tokenType, '{', getLineNo()));
+                incrementPointer(currentPointer);
+                break;
+            case '}':
+                tokenType = TOKEN::CURLY_RIGHT;
+                addToken(Token(tokenType, '}', getLineNo()));
+                incrementPointer(currentPointer);
+                break;
             case '~':
                 tokenType = TOKEN::BNOT;
                 addToken(Token(tokenType, '~', getLineNo()));

@@ -28,6 +28,12 @@ std::string tokenToString(TOKEN t)
         return "FALSE";
     case TOKEN::PRINT:
         return "PRINT";
+    case TOKEN::IF:
+        return "IF";
+    case TOKEN::ELIF:
+        return "ELIF";
+    case TOKEN::ELSE:
+        return "ELSE";
 
     // logical / bitwise operators
     case TOKEN::AND:
@@ -74,6 +80,10 @@ std::string tokenToString(TOKEN t)
         return "PARENTHESIS_LEFT";
     case TOKEN::PARENTHESIS_RIGHT:
         return "PARENTHESIS_RIGHT";
+    case TOKEN::CURLY_LEFT:
+        return "CURLY_LEFT";
+    case TOKEN::CURLY_RIGHT:
+        return "CURLY_RIGHT";
     case TOKEN::ASSIGNMENT:
         return "ASSIGNMENT";
     case TOKEN::SEMICOLON:

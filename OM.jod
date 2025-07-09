@@ -12,3 +12,13 @@ print(ram);
 int reddy;
 print(1*2*3/5/2);
 print(1*10/5);
+
+if(a==true)
+{
+
+}elif(b==2)
+{
+
+}else{
+    
+}

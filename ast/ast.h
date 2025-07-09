@@ -121,9 +121,29 @@ struct PrintStatement
     std::unique_ptr<Expression> expression;
 };
 
+struct ConditionalStatements
+{
+    struct IfScope
+    {
+        std::unique_ptr<Expression> expression;
+        Statements body;
+    };
+    struct ElifScope
+    {
+        std::unique_ptr<Expression> expression;
+        Statements body;
+    };
+    struct ElseScope
+    {
+        Statements body;
+    };
+    IfScope ifScope;
+    std::vector<ElifScope> elifScope;
+    std::vector<ElseScope> elseScope;
+};
 struct Statement
 {
-    std::variant<Assignment, PrintStatement, VariableDeclaration> node;
+    std::variant<Assignment, PrintStatement, VariableDeclaration, ConditionalStatements> node;
 
     Statement() = default;
 

@@ -184,7 +184,60 @@ void myParser::parsePrintStmt()
         st.node = std::move(ps);
         allStatementsNode.statements.push_back(std::move(st));
     }
-    catch (const std::exception &e)
+    catch (const std::runtime_error &e)
+    {
+        thisIsAnParsingError(e.what());
+    }
+}
+Statement myParser::parseSingleStatement()
+{
+}
+
+Statements myParser::parseBody(std::initializer_list<TOKEN> stopTokens)
+{
+    Statements body;
+    /**
+     *  Allowed statements
+     *   variable declarations
+     *   assignment
+     *   condtional statemnts
+     *   print / also function calls
+     */
+    while (!isStopToken(stopTokens))
+    {
+        Token currentToken = *current;
+        if (isSameType(currentToken.type, {TOKEN::INT64, TOKEN::DOUBLE64, TOKEN::CHAR, TOKEN::STRING, TOKEN::BOOL}))
+        {
+            parseVariableDeclarationStmt();
+        }
+    }
+
+    return body;
+}
+
+void myParser::parseIfStatement()
+{
+    /*
+        this parses if(expression){} *elif(expression){}  ?else{}
+    */
+    try
+    {
+        isNotTheEnd();
+        consumeToken({TOKEN::IF}, "Expected If at line : " + std::to_string(current->line));
+        consumeToken({TOKEN::PARENTHESIS_LEFT}, "Expected '(' after if at line : " + std::to_string(current->line));
+        ConditionalStatements cStmts;
+        cStmts.ifScope.expression = parseExpression({TOKEN::PARENTHESIS_RIGHT});
+        consumeToken({TOKEN::PARENTHESIS_RIGHT}, "Expected ')' after if(expression at line : " + std::to_string(current->line));
+        consumeToken({TOKEN::CURLY_LEFT}, "Expected '{' after if(expression) at line : " + std::to_string(current->line));
+        cStmts.ifScope.body = parseBody({TOKEN::CURLY_RIGHT});
+        consumeToken({TOKEN::CURLY_LEFT}, "Expected '}' after if(expression){ statements....  at line : " + std::to_string(current->line));
+
+        // while(isSameType(*current,{TOKEN::ELIF}))
+        // {
+
+        // }
+    }
+    catch (const std::runtime_error &e)
     {
         thisIsAnParsingError(e.what());
     }
@@ -673,6 +726,14 @@ void myParser::generateAst()
             else if (isSameType(currentToken.type, {TOKEN::PRINT}))
             {
                 parsePrintStmt();
+            }
+            else if (isSameType(currentToken.type, {TOKEN::IF}))
+            {
+            }
+            else if (isSameType(currentToken.type, {TOKEN::ELIF, TOKEN::ELSE}))
+            {
+                preetyPrintSingleToken(currentToken);
+                throw std::runtime_error("Syntax Error at line: " + std::to_string(currentToken.line) + "\r\n'" + tokenToString(currentToken.type) + "' without preceding 'if'");
             }
             else
             {
