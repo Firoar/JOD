@@ -121,21 +121,48 @@ struct PrintStatement
     std::unique_ptr<Expression> expression;
 };
 
+struct Statement;
+struct Statements
+{
+    std::vector<Statement> statements;
+};
+
 struct ConditionalStatements
 {
     struct IfScope
     {
         std::unique_ptr<Expression> expression;
         Statements body;
+
+        IfScope() = default;
+        IfScope(IfScope &&) = default;
+        IfScope &operator=(IfScope &&) = default;
+
+        IfScope(const IfScope &) = delete;
+        IfScope &operator=(const IfScope &) = delete;
     };
     struct ElifScope
     {
         std::unique_ptr<Expression> expression;
         Statements body;
+
+        ElifScope() = default;
+        ElifScope(ElifScope &&) = default;
+        ElifScope &operator=(ElifScope &&) = default;
+
+        ElifScope(const ElifScope &) = delete;
+        ElifScope &operator=(const ElifScope &) = delete;
     };
     struct ElseScope
     {
         Statements body;
+
+        ElseScope() = default;
+        ElseScope(ElseScope &&) = default;
+        ElseScope &operator=(ElseScope &&) = default;
+
+        ElseScope(const ElseScope &) = delete;
+        ElseScope &operator=(const ElseScope &) = delete;
     };
     IfScope ifScope;
     std::vector<ElifScope> elifScope;
@@ -154,9 +181,4 @@ struct Statement
     // Forbid copy
     Statement(const Statement &) = delete;
     Statement &operator=(const Statement &) = delete;
-};
-
-struct Statements
-{
-    std::vector<Statement> statements;
 };

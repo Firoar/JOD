@@ -361,25 +361,76 @@ void preetyPrintPrintStatement(PrintStatement &ps, int spaceValue)
     }
     std::cout << printSpace(spaceValue) << "</PrintStatement>" << std::endl;
 }
+void preetyPrintIfStatement(ConditionalStatements::IfScope &is, int spaceValue)
+{
+    std::cout << printSpace(spaceValue) << "<IfScope>" << std::endl;
+    std::cout << printSpace(spaceValue + 3) << "<Condition>" << std::endl;
+    preetyPrintExpression(*is.expression, spaceValue + 6);
+    std::cout << printSpace(spaceValue + 3) << "</Condition>" << std::endl;
+    std::cout << printSpace(spaceValue + 3) << "<Body>" << std::endl;
+    preetyPrintStatements(is.body, spaceValue + 3 + 3);
+    std::cout << printSpace(spaceValue + 3) << "</Body>" << std::endl;
+    std::cout << printSpace(spaceValue) << "</IfScope>" << std::endl;
+}
+void preetyPrintElifStatement(ConditionalStatements::ElifScope &elif, int spaceValue)
+{
+    std::cout << printSpace(spaceValue) << "<ElifScope>" << std::endl;
+    std::cout << printSpace(spaceValue + 3) << "<Condition>" << std::endl;
+    preetyPrintExpression(*elif.expression, spaceValue + 3 + 3);
+    std::cout << printSpace(spaceValue + 3) << "</Condition>" << std::endl;
+    std::cout << printSpace(spaceValue + 3) << "<Body>" << std::endl;
+    preetyPrintStatements(elif.body, spaceValue + 3 + 3);
+    std::cout << printSpace(spaceValue + 3) << "</Body>" << std::endl;
+    std::cout << printSpace(spaceValue) << "</ElifScope>" << std::endl;
+}
+void preetyPrintElseStatement(ConditionalStatements::ElseScope &els, int spaceValue)
+{
+    std::cout << printSpace(spaceValue) << "<ElseScope>" << std::endl;
+    std::cout << printSpace(spaceValue + 3) << "<Body>" << std::endl;
+    preetyPrintStatements(els.body, spaceValue + 3 + 3);
+    std::cout << printSpace(spaceValue + 3) << "</Body>" << std::endl;
+    std::cout << printSpace(spaceValue) << "</ElseScope>" << std::endl;
+}
 
-void preetyPrintStatement(Statement &st)
+void preetyPrintConditionalStatements(ConditionalStatements &cstmts, int spaceValue)
+{
+    std::cout << printSpace(spaceValue) << "<ConditionalStatement>" << std::endl;
+    preetyPrintIfStatement(cstmts.ifScope, spaceValue + 3);
+    for (auto &elifs : cstmts.elifScope)
+    {
+        preetyPrintElifStatement(elifs, spaceValue + 3);
+    }
+    for (auto &els : cstmts.elseScope)
+    {
+        preetyPrintElseStatement(els, spaceValue + 3);
+    }
+    std::cout << printSpace(spaceValue) << "</ConditionalStatement>" << std::endl;
+}
+
+void preetyPrintStatement(Statement &st, int spaceValue)
 {
     if (std::holds_alternative<Assignment>(st.node))
     {
         std::cout << std::endl;
-        preetyPrintAssignment(std::get<Assignment>(st.node), 0);
+        preetyPrintAssignment(std::get<Assignment>(st.node), spaceValue);
         std::cout << std::endl;
     }
     else if (std::holds_alternative<VariableDeclaration>(st.node))
     {
         std::cout << std::endl;
-        preetyPrintVariableDeclaration(std::get<VariableDeclaration>(st.node), 0);
+        preetyPrintVariableDeclaration(std::get<VariableDeclaration>(st.node), spaceValue);
         std::cout << std::endl;
     }
     else if (std::holds_alternative<PrintStatement>(st.node))
     {
         std::cout << std::endl;
-        preetyPrintPrintStatement(std::get<PrintStatement>(st.node), 0);
+        preetyPrintPrintStatement(std::get<PrintStatement>(st.node), spaceValue);
+        std::cout << std::endl;
+    }
+    else if (std::holds_alternative<ConditionalStatements>(st.node))
+    {
+        std::cout << std::endl;
+        preetyPrintConditionalStatements(std::get<ConditionalStatements>(st.node), spaceValue);
         std::cout << std::endl;
     }
     else
@@ -390,10 +441,10 @@ void preetyPrintStatement(Statement &st)
     }
 }
 
-void preetyPrintStatements(Statements &sts)
+void preetyPrintStatements(Statements &sts, int spaceValue)
 {
     for (auto &st : sts.statements)
     {
-        preetyPrintStatement(st);
+        preetyPrintStatement(st, spaceValue);
     }
 }

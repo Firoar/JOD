@@ -17,6 +17,11 @@ myParser::myParser(std::list<Token> &tokns)
     current = tokens.begin();
 }
 
+std::string myParser::errorMsgBuilder(std::string msg)
+{
+    return msg + " at line : " + std::to_string(current->line);
+}
+
 std::list<Token>::iterator myParser::consume()
 {
     if (current == tokens.end())
@@ -79,20 +84,21 @@ void myParser::thisIsAnParsingError(std::string msg)
     pe.message = msg;
 }
 
-void myParser::parseAssignmentStmt()
+Statement myParser::parseAssignmentStmt()
 {
     /*
        this parses reassignmnet of already declared varibale ex :
        a= expression;
        b;
     */
+    Statement st;
     try
     {
         isNotTheEnd();
 
         // shd be an identifier
         Token idToken = *current;
-        consumeToken({TOKEN::IDENTIFIER}, "Expected identifier at line : " + std::to_string(current->line));
+        consumeToken({TOKEN::IDENTIFIER}, errorMsgBuilder("Expected identifier"));
 
         Identifier id;
         id.value = std::get<std::string>(idToken.value);
@@ -107,38 +113,38 @@ void myParser::parseAssignmentStmt()
             consume();
             asgn.right = parseExpression({TOKEN::SEMICOLON});
         }
-        Statement st;
+        consumeToken({TOKEN::SEMICOLON}, errorMsgBuilder("Expected ';' after assignment"));
         st.node = std::move(asgn);
-        allStatementsNode.statements.push_back(std::move(st));
-        consumeToken({TOKEN::SEMICOLON}, "Expected ';' after assignment at line : " + std::to_string(current->line));
     }
     catch (const std::runtime_error &e)
     {
         thisIsAnParsingError(e.what());
     }
+    return st;
 }
 
-void myParser::parseVariableDeclarationStmt()
+Statement myParser::parseVariableDeclarationStmt()
 {
     /*
        this parses like ex :
        int64 a;
        bool z = true;
    */
+    Statement st;
     try
     {
         isNotTheEnd();
 
         // shd be a valid type token
         Token typeToken = *current;
-        consumeToken({TOKEN::INT64, TOKEN::DOUBLE64, TOKEN::CHAR, TOKEN::STRING, TOKEN::BOOL}, "Expected Valid VariableType at line : " + std::to_string(current->line));
+        consumeToken({TOKEN::INT64, TOKEN::DOUBLE64, TOKEN::CHAR, TOKEN::STRING, TOKEN::BOOL}, errorMsgBuilder("Expected Valid VariableType"));
         ValueType vt = getValueType(typeToken);
 
         isNotTheEnd();
 
         // shd be a valid identifier
         Token idToken = *current;
-        consumeToken({TOKEN::IDENTIFIER}, "Expected identifier at line : " + std::to_string(current->line));
+        consumeToken({TOKEN::IDENTIFIER}, errorMsgBuilder("Expected identifier"));
         Identifier id;
         id.value = std::get<std::string>(idToken.value);
 
@@ -154,48 +160,75 @@ void myParser::parseVariableDeclarationStmt()
             vd.initializer = parseExpression({TOKEN::SEMICOLON});
         }
 
-        consumeToken({TOKEN::SEMICOLON}, "Expected ';' after variable declaration at line : " + std::to_string(current->line));
+        consumeToken({TOKEN::SEMICOLON}, errorMsgBuilder("Expected ';' after variable declaration"));
 
-        Statement st;
         st.node = std::move(vd);
-        allStatementsNode.statements.push_back(std::move(st));
     }
     catch (const std::runtime_error &e)
     {
         thisIsAnParsingError(e.what());
     }
+    return st;
 }
 
-void myParser::parsePrintStmt()
+Statement myParser::parsePrintStmt()
 {
     /*
       this parses print(expression);
     */
+    Statement st;
     try
     {
         isNotTheEnd();
-        consumeToken({TOKEN::PRINT}, "Expected print at line : " + std::to_string(current->line));
-        consumeToken({TOKEN::PARENTHESIS_LEFT}, "Expected '(' after print at line : " + std::to_string(current->line));
+        consumeToken({TOKEN::PRINT}, errorMsgBuilder("Expected print"));
+        consumeToken({TOKEN::PARENTHESIS_LEFT}, errorMsgBuilder("Expected '(' after print"));
         PrintStatement ps;
         ps.expression = parseExpression({TOKEN::PARENTHESIS_RIGHT});
-        consumeToken({TOKEN::PARENTHESIS_RIGHT}, "Expected ')' for print at line : " + std::to_string(current->line));
-        consumeToken({TOKEN::SEMICOLON}, "Expected ';' after variable declaration at line : " + std::to_string(current->line));
-        Statement st;
+        consumeToken({TOKEN::PARENTHESIS_RIGHT}, errorMsgBuilder("Expected ')' for print"));
+        consumeToken({TOKEN::SEMICOLON}, errorMsgBuilder("Expected ';' after variable declaration"));
         st.node = std::move(ps);
-        allStatementsNode.statements.push_back(std::move(st));
     }
     catch (const std::runtime_error &e)
     {
         thisIsAnParsingError(e.what());
     }
+    return st;
 }
 Statement myParser::parseSingleStatement()
 {
+    Token currentToken = *current;
+    preetyPrintSingleToken(currentToken);
+
+    if (isSameType(currentToken.type, {TOKEN::INT64, TOKEN::DOUBLE64, TOKEN::CHAR, TOKEN::STRING, TOKEN::BOOL}))
+    {
+        return parseVariableDeclarationStmt();
+    }
+    else if (isSameType(currentToken.type, {TOKEN::IDENTIFIER}))
+    {
+        return parseAssignmentStmt();
+    }
+    else if (isSameType(currentToken.type, {TOKEN::PRINT}))
+    {
+        return parsePrintStmt();
+    }
+    else if (isSameType(currentToken.type, {TOKEN::IF}))
+    {
+        return parseIfStatement();
+    }
+    else if (isSameType(currentToken.type, {TOKEN::ELIF, TOKEN::ELSE}))
+    {
+        preetyPrintSingleToken(currentToken);
+        throw std::runtime_error(errorMsgBuilder("Syntax Error") + "\r\n'" + tokenToString(currentToken.type) + "' without preceding 'IF'");
+    }
+    else
+    {
+        preetyPrintSingleToken(currentToken);
+        throw std::runtime_error(errorMsgBuilder("Unexpected token") + "  value : " + tokenValueToString(currentToken.value));
+    }
 }
 
 Statements myParser::parseBody(std::initializer_list<TOKEN> stopTokens)
 {
-    Statements body;
     /**
      *  Allowed statements
      *   variable declarations
@@ -203,44 +236,60 @@ Statements myParser::parseBody(std::initializer_list<TOKEN> stopTokens)
      *   condtional statemnts
      *   print / also function calls
      */
+    Statements body;
     while (!isStopToken(stopTokens))
     {
-        Token currentToken = *current;
-        if (isSameType(currentToken.type, {TOKEN::INT64, TOKEN::DOUBLE64, TOKEN::CHAR, TOKEN::STRING, TOKEN::BOOL}))
-        {
-            parseVariableDeclarationStmt();
-        }
+        body.statements.push_back(std::move(parseSingleStatement()));
     }
-
     return body;
 }
 
-void myParser::parseIfStatement()
+Statement myParser::parseIfStatement()
 {
     /*
         this parses if(expression){} *elif(expression){}  ?else{}
     */
+    Statement st;
     try
     {
         isNotTheEnd();
-        consumeToken({TOKEN::IF}, "Expected If at line : " + std::to_string(current->line));
-        consumeToken({TOKEN::PARENTHESIS_LEFT}, "Expected '(' after if at line : " + std::to_string(current->line));
+        consumeToken({TOKEN::IF}, errorMsgBuilder("Expected 'if'"));
+        consumeToken({TOKEN::PARENTHESIS_LEFT}, errorMsgBuilder("Expected '(' after 'if'"));
         ConditionalStatements cStmts;
         cStmts.ifScope.expression = parseExpression({TOKEN::PARENTHESIS_RIGHT});
-        consumeToken({TOKEN::PARENTHESIS_RIGHT}, "Expected ')' after if(expression at line : " + std::to_string(current->line));
-        consumeToken({TOKEN::CURLY_LEFT}, "Expected '{' after if(expression) at line : " + std::to_string(current->line));
+        consumeToken({TOKEN::PARENTHESIS_RIGHT}, errorMsgBuilder("Expected ')' after if condition"));
+        consumeToken({TOKEN::CURLY_LEFT}, errorMsgBuilder("Expected '{' to start if body"));
         cStmts.ifScope.body = parseBody({TOKEN::CURLY_RIGHT});
-        consumeToken({TOKEN::CURLY_LEFT}, "Expected '}' after if(expression){ statements....  at line : " + std::to_string(current->line));
+        consumeToken({TOKEN::CURLY_RIGHT}, errorMsgBuilder("Expected '}' after if body"));
 
-        // while(isSameType(*current,{TOKEN::ELIF}))
-        // {
-
-        // }
+        while (isSameType(current->type, {TOKEN::ELIF}))
+        {
+            consumeToken({TOKEN::ELIF}, errorMsgBuilder("Expected 'elif'"));
+            consumeToken({TOKEN::PARENTHESIS_LEFT}, errorMsgBuilder("Expected '(' after 'elif'"));
+            ConditionalStatements::ElifScope elifScope;
+            elifScope.expression = parseExpression({TOKEN::PARENTHESIS_RIGHT});
+            consumeToken({TOKEN::PARENTHESIS_RIGHT}, errorMsgBuilder("Expected ')' after elif condition"));
+            consumeToken({TOKEN::CURLY_LEFT}, errorMsgBuilder("Expected '{' after elif condition"));
+            elifScope.body = parseBody({TOKEN::CURLY_RIGHT});
+            consumeToken({TOKEN::CURLY_RIGHT}, errorMsgBuilder("Expected '}' after elif body"));
+            cStmts.elifScope.push_back(std::move(elifScope));
+        }
+        if (isSameType(current->type, {TOKEN::ELSE}))
+        {
+            consumeToken({TOKEN::ELSE}, errorMsgBuilder("Expected 'else'"));
+            consumeToken({TOKEN::CURLY_LEFT}, errorMsgBuilder("Expected '{' after 'else'"));
+            ConditionalStatements::ElseScope elseScope;
+            elseScope.body = parseBody({TOKEN::CURLY_RIGHT});
+            consumeToken({TOKEN::CURLY_RIGHT}, errorMsgBuilder("Expected '}' after else body"));
+            cStmts.elseScope.push_back(std::move(elseScope));
+        }
+        st.node = std::move(cStmts);
     }
     catch (const std::runtime_error &e)
     {
         thisIsAnParsingError(e.what());
     }
+    return st;
 }
 
 std::unique_ptr<Expression> myParser::parseExpression(std::initializer_list<TOKEN> stopTokens)
@@ -703,43 +752,16 @@ std::unique_ptr<Expression> myParser::parsePrimaryExpression(std::initializer_li
         return expression;
     }
 
-    throw std::runtime_error("Expected primary expression at line: " + std::to_string(current->line));
+    throw std::runtime_error(errorMsgBuilder("Expected primary expression"));
 }
 
 void myParser::generateAst()
-{
+{ // allStatementsNode.statements.push_back(std::move(st));
     try
     {
         while (!isSameType(current->type, {TOKEN::_EOF}))
         {
-            Token currentToken = *current;
-            preetyPrintSingleToken(currentToken);
-
-            if (isSameType(currentToken.type, {TOKEN::INT64, TOKEN::DOUBLE64, TOKEN::CHAR, TOKEN::STRING, TOKEN::BOOL}))
-            {
-                parseVariableDeclarationStmt();
-            }
-            else if (isSameType(currentToken.type, {TOKEN::IDENTIFIER}))
-            {
-                parseAssignmentStmt();
-            }
-            else if (isSameType(currentToken.type, {TOKEN::PRINT}))
-            {
-                parsePrintStmt();
-            }
-            else if (isSameType(currentToken.type, {TOKEN::IF}))
-            {
-            }
-            else if (isSameType(currentToken.type, {TOKEN::ELIF, TOKEN::ELSE}))
-            {
-                preetyPrintSingleToken(currentToken);
-                throw std::runtime_error("Syntax Error at line: " + std::to_string(currentToken.line) + "\r\n'" + tokenToString(currentToken.type) + "' without preceding 'if'");
-            }
-            else
-            {
-                preetyPrintSingleToken(currentToken);
-                throw std::runtime_error("Unexpected token at line: " + std::to_string(currentToken.line) + "  value : " + tokenValueToString(currentToken.value));
-            }
+            allStatementsNode.statements.push_back(std::move(parseSingleStatement()));
         }
     }
     catch (const std::runtime_error &e)

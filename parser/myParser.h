@@ -17,11 +17,12 @@ struct myParser
     Statements allStatementsNode;
 
     myParser(std::list<Token> &tok);
-    void parseAssignmentStmt();
-    void parseVariableDeclarationStmt();
-    void parseIfStatement();
+    std::string errorMsgBuilder(std::string msg);
+    Statement parseAssignmentStmt();
+    Statement parseVariableDeclarationStmt();
+    Statement parseIfStatement();
     Statements parseBody(std::initializer_list<TOKEN> stopTokens);
-    void parsePrintStmt();
+    Statement parsePrintStmt();
     std::unique_ptr<Expression> parseExpression(std::initializer_list<TOKEN> stopTokens);
     void generateAst();
     void isNotTheEnd();

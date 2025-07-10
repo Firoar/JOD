@@ -15,10 +15,15 @@ print(1*10/5);
 
 if(a==true)
 {
+    int om="Jai Sri Ram";
 
 }elif(b==2)
 {
+    bool isGod=true;
 
 }else{
-    
+    if(a==true)
+    {
+        print(a);
+    }
 }
