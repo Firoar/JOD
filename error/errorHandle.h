@@ -19,3 +19,11 @@ struct parsingErrors
     parsingErrors();
     void handleParsingError();
 };
+
+struct semanticErrors
+{
+    bool semanticError;
+    std::string message;
+    semanticErrors();
+    void handleSemanticError();
+};

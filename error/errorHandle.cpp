@@ -23,3 +23,14 @@ void parsingErrors::handleParsingError()
 {
     std::cerr << "Error  : " << message << std::endl;
 }
+
+semanticErrors::semanticErrors()
+{
+    semanticError = false;
+    message = "";
+}
+
+void semanticErrors::handleSemanticError()
+{
+    std::cerr << "Error  : " << message << std::endl;
+}
