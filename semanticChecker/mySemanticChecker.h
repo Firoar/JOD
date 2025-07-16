@@ -18,12 +18,32 @@ Some common semantic errors that may be identified during semantic analysis incl
 #include "../ast/ast.h"
 #include "../error/errorHandle.h"
 
+struct Symbol
+{
+    ValueType type;
+    int declaredLine;
+};
+
+struct Scope
+{
+    std::unordered_map<std::string, Symbol> symbols;
+    std::shared_ptr<Scope> parent;
+};
 struct mySemanticChecker
 {
     semanticErrors se = semanticErrors();
-    std::unordered_map<std::string, ValueType> symbolsTable;
+    std::shared_ptr<Scope> currentScope;
+
+    mySemanticChecker()
+    {
+        currentScope = std::make_shared<Scope>();
+    }
+
     void check(const Statements &statements);
     void checkStatement(const Statement &stmt);
     void checkVariableDeclarartionStatement(const VariableDeclaration &vd);
-    void checkExpression(const Expression &expr);
+    void checkAssignmentSatement(const Assignment &asgn);
+    void checkPrintStatement(const PrintStatement &ps);
+    void checkConditionalStatement(const ConditionalStatements &cs);
+    ValueType checkExpression(const Expression &expr);
 };

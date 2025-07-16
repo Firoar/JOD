@@ -4,6 +4,9 @@ ram=10.1;
 bool krishna=true;
 double64 god=1;
 char om='a';
+
+int64 rama=1+"hola";
+
 bool value= 1.23 | ( 0 && 2) & 1;
 char chant="Jai SRi Ram";
 test=(5+3)*(2-1)&4|(1&&0)||7>2;
