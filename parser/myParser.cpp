@@ -107,6 +107,7 @@ Statement myParser::parseAssignmentStmt()
 
         Assignment asgn;
         asgn.left = id;
+        asgn.line = idToken.line;
 
         if (current->type == TOKEN::ASSIGNMENT)
         {
@@ -153,6 +154,7 @@ Statement myParser::parseVariableDeclarationStmt()
         VariableDeclaration vd;
         vd.typeName = vt;
         vd.name = id;
+        vd.line = idToken.line;
 
         if (current->type == TOKEN::ASSIGNMENT)
         {
@@ -180,9 +182,11 @@ Statement myParser::parsePrintStmt()
     try
     {
         isNotTheEnd();
+        Token printToken = *current;
         consumeToken({TOKEN::PRINT}, errorMsgBuilder("Expected print"));
         consumeToken({TOKEN::PARENTHESIS_LEFT}, errorMsgBuilder("Expected '(' after print"));
         PrintStatement ps;
+        ps.line = printToken.line;
         ps.expression = parseExpression({TOKEN::PARENTHESIS_RIGHT});
         consumeToken({TOKEN::PARENTHESIS_RIGHT}, errorMsgBuilder("Expected ')' for print"));
         consumeToken({TOKEN::SEMICOLON}, errorMsgBuilder("Expected ';' after variable declaration"));
@@ -194,6 +198,7 @@ Statement myParser::parsePrintStmt()
     }
     return st;
 }
+
 Statement myParser::parseSingleStatement()
 {
     Token currentToken = *current;
@@ -253,9 +258,11 @@ Statement myParser::parseIfStatement()
     try
     {
         isNotTheEnd();
+        Token ifToken = *current;
         consumeToken({TOKEN::IF}, errorMsgBuilder("Expected 'if'"));
         consumeToken({TOKEN::PARENTHESIS_LEFT}, errorMsgBuilder("Expected '(' after 'if'"));
         ConditionalStatements cStmts;
+        cStmts.ifScope.line = ifToken.line;
         cStmts.ifScope.expression = parseExpression({TOKEN::PARENTHESIS_RIGHT});
         consumeToken({TOKEN::PARENTHESIS_RIGHT}, errorMsgBuilder("Expected ')' after if condition"));
         consumeToken({TOKEN::CURLY_LEFT}, errorMsgBuilder("Expected '{' to start if body"));
@@ -264,9 +271,11 @@ Statement myParser::parseIfStatement()
 
         while (isSameType(current->type, {TOKEN::ELIF}))
         {
+            Token elifToken = *current;
             consumeToken({TOKEN::ELIF}, errorMsgBuilder("Expected 'elif'"));
             consumeToken({TOKEN::PARENTHESIS_LEFT}, errorMsgBuilder("Expected '(' after 'elif'"));
             ConditionalStatements::ElifScope elifScope;
+            elifScope.line = elifToken.line;
             elifScope.expression = parseExpression({TOKEN::PARENTHESIS_RIGHT});
             consumeToken({TOKEN::PARENTHESIS_RIGHT}, errorMsgBuilder("Expected ')' after elif condition"));
             consumeToken({TOKEN::CURLY_LEFT}, errorMsgBuilder("Expected '{' after elif condition"));
@@ -276,9 +285,11 @@ Statement myParser::parseIfStatement()
         }
         if (isSameType(current->type, {TOKEN::ELSE}))
         {
+            Token elseToken = *current;
             consumeToken({TOKEN::ELSE}, errorMsgBuilder("Expected 'else'"));
             consumeToken({TOKEN::CURLY_LEFT}, errorMsgBuilder("Expected '{' after 'else'"));
             ConditionalStatements::ElseScope elseScope;
+            elseScope.line = elseToken.line;
             elseScope.body = parseBody({TOKEN::CURLY_RIGHT});
             consumeToken({TOKEN::CURLY_RIGHT}, errorMsgBuilder("Expected '}' after else body"));
             cStmts.elseScope.push_back(std::move(elseScope));
@@ -700,55 +711,67 @@ std::unique_ptr<Expression> myParser::parsePrimaryExpression(std::initializer_li
 
     if (current->type == TOKEN::INT64)
     {
+        Token t = *current;
         int64_t value = std::get<int64_t>(current->value);
         consume();
         auto expression = std::make_unique<Expression>();
         expression->node = Int64Literal{value};
+        expression->line = t.line;
         return expression;
     }
 
     if (current->type == TOKEN::DOUBLE64)
     {
+        Token t = *current;
         double value = std::get<double>(current->value);
         consume();
         auto expression = std::make_unique<Expression>();
         expression->node = Double64Literal{value};
+        expression->line = t.line;
         return expression;
     }
 
     if (current->type == TOKEN::CHAR)
     {
+        Token t = *current;
         char value = std::get<char>(current->value);
         consume();
         auto expression = std::make_unique<Expression>();
         expression->node = CharLiteral{value};
+        expression->line = t.line;
         return expression;
     }
 
     if (current->type == TOKEN::TRUE || current->type == TOKEN::FALSE)
     {
+        Token t = *current;
         bool value = std::get<bool>(current->value);
         consume();
         auto expression = std::make_unique<Expression>();
         expression->node = BoolLiteral{value};
+        expression->line = t.line;
         return expression;
     }
 
     if (current->type == TOKEN::STRING)
     {
+        Token t = *current;
         std::string value = std::get<std::string>(current->value);
         consume();
         auto expression = std::make_unique<Expression>();
         expression->node = StringLiteral{value};
+        expression->line = t.line;
         return expression;
     }
 
     if (current->type == TOKEN::IDENTIFIER)
     {
+        Token t = *current;
         std::string value = std::get<std::string>(current->value);
         consume();
         auto expression = std::make_unique<Expression>();
         expression->node = Identifier{value};
+        expression->line = t.line;
         return expression;
     }
 

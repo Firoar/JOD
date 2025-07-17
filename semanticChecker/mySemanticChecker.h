@@ -22,12 +22,27 @@ struct Symbol
 {
     ValueType type;
     int declaredLine;
+
+    Symbol(ValueType t, int line)
+    {
+        type = t;
+        declaredLine = line;
+    }
 };
 
 struct Scope
 {
     std::unordered_map<std::string, Symbol> symbols;
     std::shared_ptr<Scope> parent;
+
+    bool hasAlreadyBeenDeclared(std::string variableName)
+    {
+        return symbols.count(variableName) > 0;
+    }
+    void addToCurrentScope(const std::string &name, ValueType varType, int line)
+    {
+        symbols[name] = Symbol(varType, line);
+    }
 };
 struct mySemanticChecker
 {

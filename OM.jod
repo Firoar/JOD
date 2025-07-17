@@ -27,6 +27,6 @@ if(b==10)
     double64 om="1";
     if(c==2)
     {
-        int64 z=1;
+        int64 z=+1;
     }
 }

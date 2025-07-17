@@ -99,6 +99,7 @@ struct Expression
         UnaryExpression,
         BinaryExpression>
         node;
+    int line;
 };
 
 ///////////////////
@@ -107,6 +108,7 @@ struct Assignment
 {
     Identifier left;
     std::unique_ptr<Expression> right;
+    int line;
 };
 
 struct VariableDeclaration
@@ -114,11 +116,13 @@ struct VariableDeclaration
     ValueType typeName;
     Identifier name;
     std::unique_ptr<Expression> initializer;
+    int line;
 };
 
 struct PrintStatement
 {
     std::unique_ptr<Expression> expression;
+    int line;
 };
 
 struct Statement;
@@ -133,6 +137,7 @@ struct ConditionalStatements
     {
         std::unique_ptr<Expression> expression;
         Statements body;
+        int line;
 
         IfScope() = default;
         IfScope(IfScope &&) = default;
@@ -145,6 +150,7 @@ struct ConditionalStatements
     {
         std::unique_ptr<Expression> expression;
         Statements body;
+        int line;
 
         ElifScope() = default;
         ElifScope(ElifScope &&) = default;
@@ -156,6 +162,7 @@ struct ConditionalStatements
     struct ElseScope
     {
         Statements body;
+        int line;
 
         ElseScope() = default;
         ElseScope(ElseScope &&) = default;
