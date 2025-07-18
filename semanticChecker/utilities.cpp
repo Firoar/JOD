@@ -13,3 +13,22 @@ bool expectedTypes(const ValueType &given, const std::initializer_list<ValueType
 {
     return std::find(expected.begin(), expected.end(), given) != expected.end();
 }
+
+std::string ValueTypeToText(ValueType v)
+{
+    switch (v)
+    {
+    case ValueType::Bool:
+        return "bool";
+    case ValueType::Char:
+        return "char";
+    case ValueType::Double64:
+        return "double64";
+    case ValueType::String:
+        return "string";
+    case ValueType::Int64:
+        return "int64";
+    default:
+        return "INVALID";
+    }
+}

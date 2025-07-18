@@ -82,9 +82,9 @@ ValueType mySemanticChecker::checkExpression(const Expression &expr)
                 ~ => int,char,bool
                 ! => int,double,char,bool
             */
-            const auto &id = std::get<UnaryExpression>(expr.node);
-            ValueType nextVType = checkExpression(*id.expr);
-            UnaryOperatorType op = id.op;
+            const auto &ue = std::get<UnaryExpression>(expr.node);
+            ValueType nextVType = checkExpression(*ue.expr);
+            UnaryOperatorType op = ue.op;
             if (op == UnaryOperatorType::PLUS)
             {
                 if (!expectedTypes(nextVType, {ValueType::Int64, ValueType::Double64, ValueType::String, ValueType::Char, ValueType::Bool}))
@@ -121,6 +121,245 @@ ValueType mySemanticChecker::checkExpression(const Expression &expr)
         }
         else if (std::holds_alternative<BinaryExpression>(expr.node))
         {
+            /*
+                BinaryOpeartorType
+                {
+                    PLUS,
+                    MINUS,
+                    AND,
+                    OR,
+                    BAND,
+                    BOR,
+                    XOR,
+                    MULTIPLY,
+                    DIVIDE,
+                    MODULO,
+                    LESS_THAN,
+                    LESS_THAN_EQUAL,
+                    GREATER_THAN,
+                    GREATER_THAN_EQUAL,
+                    EQUAL,
+                    NOT_EQUAL,
+                };
+
+            */
+            const auto &be = std::get<BinaryExpression>(expr.node);
+            BinaryOpeartorType op = be.op;
+            ValueType leftType = checkExpression(*be.left);
+            ValueType rightType = checkExpression(*be.right);
+
+            if (op == BinaryOpeartorType::PLUS)
+            {
+                if (expectedTypes(leftType, {ValueType::Int64}))
+                {
+                    switch (rightType)
+                    {
+                    case ValueType::Int64:
+                        return ValueType::Int64;
+                    case ValueType::Double64:
+                        return ValueType::Double64;
+                    case ValueType::Char:
+                        return ValueType::Int64;
+                    case ValueType::Bool:
+                        return ValueType::Int64;
+                    default:
+                        std::string msg = "no match for 'operator +' (operand types 'int64' and '" + ValueTypeToText(rightType) + "' )";
+                        throw std::runtime_error(errorMessageBuilder(msg, expr.line));
+                    }
+                }
+                else if (expectedTypes(leftType, {ValueType::Double64}))
+                {
+                    switch (rightType)
+                    {
+                    case ValueType::Int64:
+                        return ValueType::Double64;
+                    case ValueType::Double64:
+                        return ValueType::Double64;
+                    case ValueType::Char:
+                        return ValueType::Double64;
+                    case ValueType::Bool:
+                        return ValueType::Double64;
+                    default:
+                        std::string msg = "no match for 'operator +' (operand types 'double64' and '" + ValueTypeToText(rightType) + "' )";
+                        throw std::runtime_error(errorMessageBuilder(msg, expr.line));
+                    }
+                }
+                else if (expectedTypes(leftType, {ValueType::Bool}))
+                {
+                    switch (rightType)
+                    {
+                    case ValueType::Int64:
+                        return ValueType::Int64;
+                    case ValueType::Double64:
+                        return ValueType::Double64;
+                    case ValueType::Char:
+                        return ValueType::Int64;
+                    case ValueType::Bool:
+                        return ValueType::Int64;
+                    default:
+                        std::string msg = "no match for 'operator +' (operand types 'bool' and '" + ValueTypeToText(rightType) + "' )";
+                        throw std::runtime_error(errorMessageBuilder(msg, expr.line));
+                    }
+                }
+                else if (expectedTypes(leftType, {ValueType::String}))
+                {
+                    switch (rightType)
+                    {
+                    case ValueType::String:
+                        return ValueType::String;
+                    case ValueType::Char:
+                        return ValueType::String;
+                    default:
+                        std::string msg = "no match for 'operator +' (operand types 'string' and '" + ValueTypeToText(rightType) + "' )";
+                        throw std::runtime_error(errorMessageBuilder(msg, expr.line));
+                    }
+                }
+                else if (expectedTypes(leftType, {ValueType::Char}))
+                {
+                    switch (rightType)
+                    {
+                    case ValueType::Int64:
+                        return ValueType::Int64;
+                    case ValueType::Double64:
+                        return ValueType::Double64;
+                    case ValueType::Char:
+                        return ValueType::Int64;
+                    case ValueType::Bool:
+                        return ValueType::Int64;
+                    case ValueType::String:
+                        return ValueType::String;
+                    default:
+                        std::string msg = "no match for 'operator +' (operand types 'char' and '" + ValueTypeToText(rightType) + "' )";
+                        throw std::runtime_error(errorMessageBuilder(msg, expr.line));
+                    }
+                }
+                else
+                {
+                    throw std::runtime_error(errorMessageBuilder("Unexpected left operand for '+' operator", expr.line));
+                }
+            }
+            else if (op == BinaryOpeartorType::MINUS)
+            {
+                if (expectedTypes(leftType, {ValueType::Int64}))
+                {
+                    switch (rightType)
+                    {
+                    case ValueType::Int64:
+                        return ValueType::Int64;
+                    case ValueType::Double64:
+                        return ValueType::Double64;
+                    case ValueType::Char:
+                        return ValueType::Int64;
+                    case ValueType::Bool:
+                        return ValueType::Int64;
+                    default:
+                        std::string msg = "no match for 'operator -' (operand types 'int64' and '" + ValueTypeToText(rightType) + "' )";
+                        throw std::runtime_error(errorMessageBuilder(msg, expr.line));
+                    }
+                }
+                else if (expectedTypes(leftType, {ValueType::Double64}))
+                {
+                    switch (rightType)
+                    {
+                    case ValueType::Int64:
+                        return ValueType::Double64;
+                    case ValueType::Double64:
+                        return ValueType::Double64;
+                    case ValueType::Char:
+                        return ValueType::Double64;
+                    case ValueType::Bool:
+                        return ValueType::Double64;
+                    default:
+                        std::string msg = "no match for 'operator -' (operand types 'double64' and '" + ValueTypeToText(rightType) + "' )";
+                        throw std::runtime_error(errorMessageBuilder(msg, expr.line));
+                    }
+                }
+                else if (expectedTypes(leftType, {ValueType::Bool}))
+                {
+                    switch (rightType)
+                    {
+                    case ValueType::Int64:
+                        return ValueType::Int64;
+                    case ValueType::Double64:
+                        return ValueType::Double64;
+                    case ValueType::Char:
+                        return ValueType::Int64;
+                    case ValueType::Bool:
+                        return ValueType::Int64;
+                    default:
+                        std::string msg = "no match for 'operator -' (operand types 'bool' and '" + ValueTypeToText(rightType) + "' )";
+                        throw std::runtime_error(errorMessageBuilder(msg, expr.line));
+                    }
+                }
+                else if (expectedTypes(leftType, {ValueType::Char}))
+                {
+                    switch (rightType)
+                    {
+                    case ValueType::Int64:
+                        return ValueType::Int64;
+                    case ValueType::Double64:
+                        return ValueType::Double64;
+                    case ValueType::Char:
+                        return ValueType::Int64;
+                    case ValueType::Bool:
+                        return ValueType::Int64;
+                    default:
+                        std::string msg = "no match for 'operator -' (operand types 'char' and '" + ValueTypeToText(rightType) + "' )";
+                        throw std::runtime_error(errorMessageBuilder(msg, expr.line));
+                    }
+                }
+                else if (expectedTypes(leftType, {ValueType::String}))
+                {
+                    std::string msg = "no match for 'operator -' (operand types 'string' and '" + ValueTypeToText(rightType) + "' )";
+                    throw std::runtime_error(errorMessageBuilder(msg, expr.line));
+                }
+            }
+            else if (op == BinaryOpeartorType::AND)
+            {
+            }
+            else if (op == BinaryOpeartorType::BAND)
+            {
+            }
+            else if (op == BinaryOpeartorType::BOR)
+            {
+            }
+            else if (op == BinaryOpeartorType::DIVIDE)
+            {
+            }
+            else if (op == BinaryOpeartorType::EQUAL)
+            {
+            }
+            else if (op == BinaryOpeartorType::GREATER_THAN)
+            {
+            }
+            else if (op == BinaryOpeartorType::GREATER_THAN_EQUAL)
+            {
+            }
+            else if (op == BinaryOpeartorType::LESS_THAN)
+            {
+            }
+            else if (op == BinaryOpeartorType::LESS_THAN_EQUAL)
+            {
+            }
+            else if (op == BinaryOpeartorType::MODULO)
+            {
+            }
+            else if (op == BinaryOpeartorType::MULTIPLY)
+            {
+            }
+            else if (op == BinaryOpeartorType::NOT_EQUAL)
+            {
+            }
+            else if (op == BinaryOpeartorType::OR)
+            {
+            }
+            else if (op == BinaryOpeartorType::XOR)
+            {
+            }
+            else
+            {
+                throw std::runtime_error(errorMessageBuilder("Unexpected Binary operator for an Binary Expression", expr.line));
+            }
         }
         else
         {
