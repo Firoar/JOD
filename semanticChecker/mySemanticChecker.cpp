@@ -2,6 +2,15 @@
 #include "mySemanticChecker.h"
 #include "utilities.h"
 #include <variant>
+#include <unordered_map>
+
+std::unordered_map<ValueType, std::vector<ValueType>> validForAnd = {
+    {ValueType::Int64, {ValueType::Int64, ValueType::Double64, ValueType::Char, ValueType::Bool}},
+    {ValueType::Double64, {ValueType::Int64, ValueType::Double64, ValueType::Char, ValueType::Bool}},
+    {ValueType::Char, {ValueType::Int64, ValueType::Double64, ValueType::Char, ValueType::Bool}},
+    {ValueType::Bool, {ValueType::Int64, ValueType::Double64, ValueType::Char, ValueType::Bool}},
+    {ValueType::String, {}},
+};
 
 void mySemanticChecker::check(const Statements &statements)
 {
@@ -157,10 +166,16 @@ ValueType mySemanticChecker::checkExpression(const Expression &expr)
                     case ValueType::Int64:
                         return ValueType::Int64;
                     case ValueType::Double64:
+                        // convert left to double
+                        convertExpression(*be.left, ValueType::Double64);
                         return ValueType::Double64;
                     case ValueType::Char:
+                        // convert right to int64
+                        convertExpression(*be.right, ValueType::Int64);
                         return ValueType::Int64;
                     case ValueType::Bool:
+                        // convert right to int64
+                        convertExpression(*be.right, ValueType::Int64);
                         return ValueType::Int64;
                     default:
                         std::string msg = "no match for 'operator +' (operand types 'int64' and '" + ValueTypeToText(rightType) + "' )";
@@ -172,12 +187,18 @@ ValueType mySemanticChecker::checkExpression(const Expression &expr)
                     switch (rightType)
                     {
                     case ValueType::Int64:
+                        // convert right to double64
+                        convertExpression(*be.right, ValueType::Double64);
                         return ValueType::Double64;
                     case ValueType::Double64:
                         return ValueType::Double64;
                     case ValueType::Char:
+                        // convert right to double64
+                        convertExpression(*be.right, ValueType::Double64);
                         return ValueType::Double64;
                     case ValueType::Bool:
+                        // convert right to double64
+                        convertExpression(*be.right, ValueType::Double64);
                         return ValueType::Double64;
                     default:
                         std::string msg = "no match for 'operator +' (operand types 'double64' and '" + ValueTypeToText(rightType) + "' )";
@@ -189,12 +210,20 @@ ValueType mySemanticChecker::checkExpression(const Expression &expr)
                     switch (rightType)
                     {
                     case ValueType::Int64:
+                        // convert left to int64
+                        convertExpression(*be.left, ValueType::Int64);
                         return ValueType::Int64;
                     case ValueType::Double64:
+                        // convert left to double64
+                        convertExpression(*be.left, ValueType::Double64);
                         return ValueType::Double64;
                     case ValueType::Char:
+                        // convert left to int64
+                        convertExpression(*be.left, ValueType::Int64);
                         return ValueType::Int64;
                     case ValueType::Bool:
+                        // convert left to int64
+                        convertExpression(*be.left, ValueType::Int64);
                         return ValueType::Int64;
                     default:
                         std::string msg = "no match for 'operator +' (operand types 'bool' and '" + ValueTypeToText(rightType) + "' )";
@@ -208,6 +237,8 @@ ValueType mySemanticChecker::checkExpression(const Expression &expr)
                     case ValueType::String:
                         return ValueType::String;
                     case ValueType::Char:
+                        // convert right to string
+                        convertExpression(*be.right, ValueType::String);
                         return ValueType::String;
                     default:
                         std::string msg = "no match for 'operator +' (operand types 'string' and '" + ValueTypeToText(rightType) + "' )";
@@ -219,14 +250,24 @@ ValueType mySemanticChecker::checkExpression(const Expression &expr)
                     switch (rightType)
                     {
                     case ValueType::Int64:
+                        // convert left to int64
+                        convertExpression(*be.left, ValueType::Int64);
                         return ValueType::Int64;
                     case ValueType::Double64:
+                        // convert left to double64
+                        convertExpression(*be.left, ValueType::Double64);
                         return ValueType::Double64;
                     case ValueType::Char:
+                        // convert left to int64
+                        convertExpression(*be.left, ValueType::Int64);
                         return ValueType::Int64;
                     case ValueType::Bool:
+                        // convert left to int64
+                        convertExpression(*be.left, ValueType::Int64);
                         return ValueType::Int64;
                     case ValueType::String:
+                        // convert left to string
+                        convertExpression(*be.left, ValueType::String);
                         return ValueType::String;
                     default:
                         std::string msg = "no match for 'operator +' (operand types 'char' and '" + ValueTypeToText(rightType) + "' )";
@@ -247,10 +288,16 @@ ValueType mySemanticChecker::checkExpression(const Expression &expr)
                     case ValueType::Int64:
                         return ValueType::Int64;
                     case ValueType::Double64:
+                        // convert left to double64
+                        convertExpression(*be.left, ValueType::Double64);
                         return ValueType::Double64;
                     case ValueType::Char:
+                        // convert right to int64
+                        convertExpression(*be.right, ValueType::Int64);
                         return ValueType::Int64;
                     case ValueType::Bool:
+                        // convert right to int64
+                        convertExpression(*be.right, ValueType::Int64);
                         return ValueType::Int64;
                     default:
                         std::string msg = "no match for 'operator -' (operand types 'int64' and '" + ValueTypeToText(rightType) + "' )";
@@ -262,12 +309,18 @@ ValueType mySemanticChecker::checkExpression(const Expression &expr)
                     switch (rightType)
                     {
                     case ValueType::Int64:
+                        // convert right to double64
+                        convertExpression(*be.right, ValueType::Double64);
                         return ValueType::Double64;
                     case ValueType::Double64:
                         return ValueType::Double64;
                     case ValueType::Char:
+                        // convert right to double64
+                        convertExpression(*be.right, ValueType::Double64);
                         return ValueType::Double64;
                     case ValueType::Bool:
+                        // convert right to double64
+                        convertExpression(*be.right, ValueType::Double64);
                         return ValueType::Double64;
                     default:
                         std::string msg = "no match for 'operator -' (operand types 'double64' and '" + ValueTypeToText(rightType) + "' )";
@@ -279,12 +332,22 @@ ValueType mySemanticChecker::checkExpression(const Expression &expr)
                     switch (rightType)
                     {
                     case ValueType::Int64:
+                        // convert left to int64
+                        convertExpression(*be.left, ValueType::Int64);
                         return ValueType::Int64;
                     case ValueType::Double64:
+                        // convert left to double64
+                        convertExpression(*be.left, ValueType::Double64);
                         return ValueType::Double64;
                     case ValueType::Char:
+                        // convert left,right to int64
+                        convertExpression(*be.left, ValueType::Int64);
+                        convertExpression(*be.right, ValueType::Int64);
                         return ValueType::Int64;
                     case ValueType::Bool:
+                        // convert left and right to int64
+                        convertExpression(*be.left, ValueType::Int64);
+                        convertExpression(*be.right, ValueType::Int64);
                         return ValueType::Int64;
                     default:
                         std::string msg = "no match for 'operator -' (operand types 'bool' and '" + ValueTypeToText(rightType) + "' )";
@@ -296,12 +359,22 @@ ValueType mySemanticChecker::checkExpression(const Expression &expr)
                     switch (rightType)
                     {
                     case ValueType::Int64:
+                        // convert left to int64
+                        convertExpression(*be.left, ValueType::Int64);
                         return ValueType::Int64;
                     case ValueType::Double64:
+                        // convert left to double64
+                        convertExpression(*be.left, ValueType::Double64);
                         return ValueType::Double64;
                     case ValueType::Char:
+                        // convert left and right to int64
+                        convertExpression(*be.left, ValueType::Int64);
+                        convertExpression(*be.right, ValueType::Int64);
                         return ValueType::Int64;
                     case ValueType::Bool:
+                        // convert left and right to int64
+                        convertExpression(*be.left, ValueType::Int64);
+                        convertExpression(*be.right, ValueType::Int64);
                         return ValueType::Int64;
                     default:
                         std::string msg = "no match for 'operator -' (operand types 'char' and '" + ValueTypeToText(rightType) + "' )";
@@ -316,51 +389,311 @@ ValueType mySemanticChecker::checkExpression(const Expression &expr)
             }
             else if (op == BinaryOpeartorType::AND)
             {
+                if (expectedTypes(leftType, {ValueType::Int64}))
+                {
+                    switch (rightType)
+                    {
+                    case ValueType::Int64:
+                        break;
+                    case ValueType::Double64:
+                        break;
+                    case ValueType::Char:
+                        break;
+                    case ValueType::Bool:
+                        break;
+                    case ValueType::String:
+                        break;
+
+                    default:
+                        break;
+                    }
+                }
+                else if (expectedTypes(leftType, {ValueType::Double64}))
+                {
+                    switch (rightType)
+                    {
+                    case ValueType::Int64:
+                        break;
+                    case ValueType::Double64:
+                        break;
+                    case ValueType::Char:
+                        break;
+                    case ValueType::Bool:
+                        break;
+                    case ValueType::String:
+                        break;
+
+                    default:
+                        break;
+                    }
+                }
+                else if (expectedTypes(leftType, {ValueType::Char}))
+                {
+                    switch (rightType)
+                    {
+                    case ValueType::Int64:
+                        break;
+                    case ValueType::Double64:
+                        break;
+                    case ValueType::Char:
+                        break;
+                    case ValueType::Bool:
+                        break;
+                    case ValueType::String:
+                        break;
+
+                    default:
+                        break;
+                    }
+                }
+                else if (expectedTypes(leftType, {ValueType::Bool}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::String}))
+                {
+                }
             }
+
             else if (op == BinaryOpeartorType::BAND)
             {
+                if (expectedTypes(leftType, {ValueType::Int64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Double64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Char}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Bool}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::String}))
+                {
+                }
             }
             else if (op == BinaryOpeartorType::BOR)
             {
+                if (expectedTypes(leftType, {ValueType::Int64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Double64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Char}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Bool}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::String}))
+                {
+                }
             }
             else if (op == BinaryOpeartorType::DIVIDE)
             {
+                if (expectedTypes(leftType, {ValueType::Int64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Double64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Char}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Bool}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::String}))
+                {
+                }
             }
             else if (op == BinaryOpeartorType::EQUAL)
             {
+                if (expectedTypes(leftType, {ValueType::Int64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Double64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Char}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Bool}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::String}))
+                {
+                }
             }
             else if (op == BinaryOpeartorType::GREATER_THAN)
             {
+                if (expectedTypes(leftType, {ValueType::Int64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Double64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Char}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Bool}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::String}))
+                {
+                }
             }
             else if (op == BinaryOpeartorType::GREATER_THAN_EQUAL)
             {
+                if (expectedTypes(leftType, {ValueType::Int64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Double64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Char}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Bool}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::String}))
+                {
+                }
             }
             else if (op == BinaryOpeartorType::LESS_THAN)
             {
+                if (expectedTypes(leftType, {ValueType::Int64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Double64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Char}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Bool}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::String}))
+                {
+                }
             }
             else if (op == BinaryOpeartorType::LESS_THAN_EQUAL)
             {
+                if (expectedTypes(leftType, {ValueType::Int64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Double64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Char}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Bool}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::String}))
+                {
+                }
             }
             else if (op == BinaryOpeartorType::MODULO)
             {
+                if (expectedTypes(leftType, {ValueType::Int64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Double64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Char}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Bool}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::String}))
+                {
+                }
             }
             else if (op == BinaryOpeartorType::MULTIPLY)
             {
+                if (expectedTypes(leftType, {ValueType::Int64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Double64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Char}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Bool}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::String}))
+                {
+                }
             }
             else if (op == BinaryOpeartorType::NOT_EQUAL)
             {
+                if (expectedTypes(leftType, {ValueType::Int64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Double64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Char}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Bool}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::String}))
+                {
+                }
             }
             else if (op == BinaryOpeartorType::OR)
             {
+                if (expectedTypes(leftType, {ValueType::Int64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Double64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Char}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Bool}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::String}))
+                {
+                }
             }
             else if (op == BinaryOpeartorType::XOR)
             {
+                if (expectedTypes(leftType, {ValueType::Int64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Double64}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Char}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::Bool}))
+                {
+                }
+                else if (expectedTypes(leftType, {ValueType::String}))
+                {
+                }
             }
             else
             {
                 throw std::runtime_error(errorMessageBuilder("Unexpected Binary operator for an Binary Expression", expr.line));
             }
         }
+
         else
         {
             throw std::runtime_error("Unknown Expression type");

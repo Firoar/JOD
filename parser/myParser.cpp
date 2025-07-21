@@ -119,7 +119,7 @@ Statement myParser::parseAssignmentStmt()
     }
     catch (const std::runtime_error &e)
     {
-        thisIsAnParsingError(e.what());
+        throw std::runtime_error(e.what());
     }
     return st;
 }
@@ -168,7 +168,7 @@ Statement myParser::parseVariableDeclarationStmt()
     }
     catch (const std::runtime_error &e)
     {
-        thisIsAnParsingError(e.what());
+        throw std::runtime_error(e.what());
     }
     return st;
 }
@@ -194,41 +194,48 @@ Statement myParser::parsePrintStmt()
     }
     catch (const std::runtime_error &e)
     {
-        thisIsAnParsingError(e.what());
+        throw std::runtime_error(e.what());
     }
     return st;
 }
 
 Statement myParser::parseSingleStatement()
 {
-    Token currentToken = *current;
-    preetyPrintSingleToken(currentToken);
+    try
+    {
+        Token currentToken = *current;
+        preetyPrintSingleToken(currentToken);
 
-    if (isSameType(currentToken.type, {TOKEN::INT64, TOKEN::DOUBLE64, TOKEN::CHAR, TOKEN::STRING, TOKEN::BOOL}))
-    {
-        return parseVariableDeclarationStmt();
+        if (isSameType(currentToken.type, {TOKEN::INT64, TOKEN::DOUBLE64, TOKEN::CHAR, TOKEN::STRING, TOKEN::BOOL}))
+        {
+            return parseVariableDeclarationStmt();
+        }
+        else if (isSameType(currentToken.type, {TOKEN::IDENTIFIER}))
+        {
+            return parseAssignmentStmt();
+        }
+        else if (isSameType(currentToken.type, {TOKEN::PRINT}))
+        {
+            return parsePrintStmt();
+        }
+        else if (isSameType(currentToken.type, {TOKEN::IF}))
+        {
+            return parseIfStatement();
+        }
+        else if (isSameType(currentToken.type, {TOKEN::ELIF, TOKEN::ELSE}))
+        {
+            preetyPrintSingleToken(currentToken);
+            throw std::runtime_error(errorMsgBuilder("Syntax Error") + "\r\n'" + tokenToString(currentToken.type) + "' without preceding 'IF'");
+        }
+        else
+        {
+            preetyPrintSingleToken(currentToken);
+            throw std::runtime_error(errorMsgBuilder("Unexpected token") + "  value : " + tokenValueToString(currentToken.value));
+        }
     }
-    else if (isSameType(currentToken.type, {TOKEN::IDENTIFIER}))
+    catch (const std::runtime_error &e)
     {
-        return parseAssignmentStmt();
-    }
-    else if (isSameType(currentToken.type, {TOKEN::PRINT}))
-    {
-        return parsePrintStmt();
-    }
-    else if (isSameType(currentToken.type, {TOKEN::IF}))
-    {
-        return parseIfStatement();
-    }
-    else if (isSameType(currentToken.type, {TOKEN::ELIF, TOKEN::ELSE}))
-    {
-        preetyPrintSingleToken(currentToken);
-        throw std::runtime_error(errorMsgBuilder("Syntax Error") + "\r\n'" + tokenToString(currentToken.type) + "' without preceding 'IF'");
-    }
-    else
-    {
-        preetyPrintSingleToken(currentToken);
-        throw std::runtime_error(errorMsgBuilder("Unexpected token") + "  value : " + tokenValueToString(currentToken.value));
+        throw std::runtime_error(e.what());
     }
 }
 

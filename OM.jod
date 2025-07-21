@@ -12,14 +12,13 @@ char chant="Jai SRi Ram";
 test=(5+3)*(2-1)&4|(1&&0)||7>2;
 b;
 print(ram);
-int reddy;
+int64 reddy;
 print(1*2*3/5/2);
 print(1*10/5);
 
 if(a==true)
 {
-    int om="Jai Sri Ram";
-
+    int64 om="Jai Sri Ram";
 }
 
 if(b==10)
@@ -30,3 +29,10 @@ if(b==10)
         int64 z=+1;
     }
 }
+
+int64 z="hi";
+
+bool answer= 1.2 && 'c';
+int64 a=5.2;
+
+int64 b=2.1+3;

@@ -84,6 +84,12 @@ struct UnaryExpression
     UnaryOperatorType op;
     std::unique_ptr<Expression> expr;
 };
+struct CastExpression
+{
+    std::unique_ptr<Expression> expr;
+    ValueType targetType;
+    int line;
+};
 
 //////////////////
 // all expressions
@@ -97,7 +103,8 @@ struct Expression
         StringLiteral,
         Identifier,
         UnaryExpression,
-        BinaryExpression>
+        BinaryExpression,
+        CastExpression>
         node;
     int line;
 };
