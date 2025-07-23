@@ -17,6 +17,10 @@ auto Int64ToBool = [](Expression &e)
 {
     convertExpression(e, ValueType::Int64);
 };
+auto Int64ToChar = [](Expression &e)
+{
+    convertExpression(e, ValueType::Char);
+};
 auto CharToString = [](Expression &e)
 {
     convertExpression(e, ValueType::String);
@@ -45,9 +49,21 @@ auto BoolToInt64 = [](Expression &e)
 {
     convertExpression(e, ValueType::Int64);
 };
+auto BoolToChar = [](Expression &e)
+{
+    convertExpression(e, ValueType::Char);
+};
 auto Double64ToBool = [](Expression &e)
 {
     convertExpression(e, ValueType::Bool);
+};
+auto Double64ToInt64 = [](Expression &e)
+{
+    convertExpression(e, ValueType::Int64);
+};
+auto Double64ToChar = [](Expression &e)
+{
+    convertExpression(e, ValueType::Char);
 };
 
 struct Rule
@@ -58,3 +74,5 @@ struct Rule
     std::function<void(Expression &, Expression &)> conversionFn;
 };
 const std::vector<Rule> &getOperatorRules(BinaryOpeartorType op);
+void checkCompatibility(ValueType varibaleType, ValueType expressionType, Expression &e);
+bool isConstantExpression(const Expression &expr);

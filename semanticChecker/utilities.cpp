@@ -5,6 +5,13 @@
 #include <algorithm>
 #include <list>
 
+std::unordered_map<ValueType, std::vector<ValueType>> compatibleWith = {
+    {ValueType::Int64, {ValueType::Bool, ValueType::Char, ValueType::Double64, ValueType::Int64}},
+    {ValueType::Bool, {ValueType::Bool, ValueType::Char, ValueType::Double64, ValueType::Int64}},
+    {ValueType::Char, {ValueType::Bool, ValueType::Char, ValueType::Double64, ValueType::Int64}},
+    {ValueType::Double64, {ValueType::Bool, ValueType::Char, ValueType::Double64, ValueType::Int64}},
+    {ValueType::String, {ValueType::String}}};
+
 std::string errorMessageBuilder(const std::string &msg, int line)
 {
     return "Error : " + msg + " at line : " + std::to_string(line);
@@ -44,99 +51,6 @@ void convertExpression(Expression &e, ValueType vt)
     ce.targetType = vt;
 
     e.node = std::move(ce);
-}
-
-void checkIfPresent(ValueType rightType, Expression &e, std::vector<ValueType> &valid, bool convertLeft = false, bool convertRight = false, ValueType ConvertLeftTo = ValueType::Int64, ValueType convertRightTo = ValueType::Int64)
-{
-    for (auto typePresent : valid)
-    {
-        if (typePresent == rightType)
-        {
-            if (convertLeft and convertRight)
-            {
-                convertExpression(e, ConvertLeftTo);
-                convertExpression(e, convertRightTo);
-            }
-            else if (convertLeft)
-            {
-                convertExpression(e, ConvertLeftTo);
-            }
-            else if (convertRight)
-            {
-                convertExpression(e, convertRightTo);
-            }
-            return;
-        }
-    }
-    throw std::runtime_error(".....");
-}
-
-ValueType checkAndConvert(ValueType leftType, ValueType rightType, BinaryOpeartorType bo, Expression &e, std::unordered_map<ValueType, std::vector<ValueType>> &valids)
-{
-    if (expectedTypes(leftType, {ValueType::Int64}))
-    {
-        switch (rightType)
-        {
-        case ValueType::Int64:
-            return ValueType::Int64;
-        case ValueType::Double64:
-
-            break;
-        case ValueType::Char:
-            break;
-        case ValueType::Bool:
-            break;
-        case ValueType::String:
-            break;
-
-        default:
-            break;
-        }
-    }
-    else if (expectedTypes(leftType, {ValueType::Double64}))
-    {
-        switch (rightType)
-        {
-        case ValueType::Int64:
-            break;
-        case ValueType::Double64:
-            break;
-        case ValueType::Char:
-            break;
-        case ValueType::Bool:
-            break;
-        case ValueType::String:
-            break;
-
-        default:
-            break;
-        }
-    }
-    else if (expectedTypes(leftType, {ValueType::Char}))
-    {
-        switch (rightType)
-        {
-        case ValueType::Int64:
-            break;
-        case ValueType::Double64:
-            break;
-        case ValueType::Char:
-            break;
-        case ValueType::Bool:
-            break;
-        case ValueType::String:
-            break;
-
-        default:
-            break;
-        }
-    }
-    else if (expectedTypes(leftType, {ValueType::Bool}))
-    {
-    }
-    else if (expectedTypes(leftType, {ValueType::String}))
-    {
-    }
 }
 
 static const std::vector<Rule> ArithmeticRules = {
@@ -306,6 +220,14 @@ static const std::vector<Rule> RelationalRules = {
      { BoolToInt64(l); CharToInt64(r); }},
 };
 
+static const std::vector<Rule> PlusRules = []
+{
+    std::vector<Rule> v;
+    v.insert(v.end(), ArithmeticRules.begin(), ArithmeticRules.end());
+    v.insert(v.end(), ConcatRules.begin(), ConcatRules.end());
+    return v;
+}();
+
 static const std::vector<Rule> BitwiseRules = {
     {ValueType::Int64, ValueType::Int64, ValueType::Int64,
      [](Expression &l, Expression &r)
@@ -336,14 +258,6 @@ static const std::vector<Rule> BitwiseRules = {
      {BoolToInt64(l);BoolToInt64(r); }},
 };
 
-static const std::vector<Rule> PlusRules = []
-{
-    std::vector<Rule> v;
-    v.insert(v.end(), ArithmeticRules.begin(), ArithmeticRules.end());
-    v.insert(v.end(), ConcatRules.begin(), ConcatRules.end());
-    return v;
-}();
-
 static const std::unordered_map<BinaryOpeartorType, std::vector<Rule>> operatorRules = {
     {BinaryOpeartorType::PLUS, PlusRules},
     {BinaryOpeartorType::MINUS, ArithmeticRules},
@@ -371,4 +285,138 @@ const std::vector<Rule> &getOperatorRules(BinaryOpeartorType op)
         return it->second;
     }
     throw std::runtime_error("Unsupported operator");
+}
+
+void wrapExpression(ValueType varibaleType, ValueType expressionType, Expression &e)
+{
+    if (varibaleType == ValueType::Int64)
+    {
+        switch (expressionType)
+        {
+        case ValueType::Double64:
+            Double64ToInt64(e);
+            break;
+        case ValueType::Char:
+            CharToInt64(e);
+            break;
+        case ValueType::Bool:
+            BoolToInt64(e);
+            break;
+        default:
+            break;
+        }
+    }
+    else if (varibaleType == ValueType::Double64)
+    {
+        switch (expressionType)
+        {
+        case ValueType::Char:
+            CharToDouble64(e);
+            break;
+        case ValueType::Bool:
+            BoolToDouble64(e);
+            break;
+        case ValueType::Int64:
+            Int64ToDoubl64(e);
+            break;
+        default:
+            break;
+        }
+    }
+    else if (varibaleType == ValueType::Char)
+    {
+        switch (expressionType)
+        {
+        case ValueType::Double64:
+            Double64ToChar(e);
+            break;
+        case ValueType::Char:
+            BoolToChar(e);
+            break;
+        case ValueType::Int64:
+            Int64ToChar(e);
+            break;
+        default:
+            break;
+        }
+    }
+    else if (varibaleType == ValueType::Bool)
+    {
+        switch (expressionType)
+        {
+        case ValueType::Double64:
+            Double64ToBool(e);
+            break;
+        case ValueType::Char:
+            CharToBool(e);
+            break;
+        case ValueType::Int64:
+            Int64ToBool(e);
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+void checkCompatibility(ValueType varibaleType, ValueType expressionType, Expression &e)
+{
+    if (varibaleType == expressionType)
+        return;
+    auto compatibleTypes = compatibleWith[varibaleType];
+
+    for (auto type : compatibleTypes)
+    {
+        if (type == expressionType)
+        {
+            wrapExpression(varibaleType, expressionType, e);
+            return;
+        }
+    }
+    throw std::runtime_error("Cannot assign type : " + ValueTypeToText(expressionType) + " to type : " + ValueTypeToText(varibaleType));
+}
+
+bool isConstantExpression(const Expression &expr)
+{
+
+    if (std::holds_alternative<Int64Literal>(expr.node))
+    {
+        return true;
+    }
+    else if (std::holds_alternative<BoolLiteral>(expr.node))
+    {
+        return true;
+    }
+    else if (std::holds_alternative<Double64Literal>(expr.node))
+    {
+        return true;
+    }
+    else if (std::holds_alternative<StringLiteral>(expr.node))
+    {
+        return true;
+    }
+    else if (std::holds_alternative<CharLiteral>(expr.node))
+    {
+        return true;
+    }
+    else if (std::holds_alternative<Identifier>(expr.node))
+    {
+        return false;
+    }
+    else if (std::holds_alternative<CastExpression>(expr.node))
+    {
+        const CastExpression &ce = std::get<CastExpression>(expr.node);
+        return isConstantExpression(*ce.expr);
+    }
+    else if (std::holds_alternative<UnaryExpression>(expr.node))
+    {
+        const UnaryExpression &ue = std::get<UnaryExpression>(expr.node);
+        return isConstantExpression(*ue.expr);
+    }
+    else if (std::holds_alternative<BinaryExpression>(expr.node))
+    {
+        const BinaryExpression &be = std::get<BinaryExpression>(expr.node);
+        return isConstantExpression(*be.left) and isConstantExpression(*be.right);
+    }
+    return false;
 }

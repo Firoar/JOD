@@ -12,7 +12,7 @@ std::unordered_map<ValueType, std::vector<ValueType>> validForAnd = {
     {ValueType::String, {}},
 };
 
-void mySemanticChecker::check(const Statements &statements)
+void mySemanticChecker::check(Statements &statements)
 {
     try
     {
@@ -26,26 +26,26 @@ void mySemanticChecker::check(const Statements &statements)
     }
 }
 
-void mySemanticChecker::checkStatement(const Statement &stmt)
+void mySemanticChecker::checkStatement(Statement &stmt)
 {
     if (std::holds_alternative<VariableDeclaration>(stmt.node))
     {
-        const auto &varDecl = std::get<VariableDeclaration>(stmt.node);
+        auto &varDecl = std::get<VariableDeclaration>(stmt.node);
         checkVariableDeclarartionStatement(varDecl);
     }
     else if (std::holds_alternative<PrintStatement>(stmt.node))
     {
-        const auto &ps = std::get<PrintStatement>(stmt.node);
+        auto &ps = std::get<PrintStatement>(stmt.node);
         checkPrintStatement(ps);
     }
     else if (std::holds_alternative<Assignment>(stmt.node))
     {
-        const auto &asgn = std::get<Assignment>(stmt.node);
+        auto &asgn = std::get<Assignment>(stmt.node);
         checkAssignmentSatement(asgn);
     }
     else if (std::holds_alternative<ConditionalStatements>(stmt.node))
     {
-        const auto &cs = std::get<ConditionalStatements>(stmt.node);
+        auto &cs = std::get<ConditionalStatements>(stmt.node);
         checkConditionalStatement(cs);
     }
     else
@@ -54,7 +54,7 @@ void mySemanticChecker::checkStatement(const Statement &stmt)
     }
 }
 
-ValueType mySemanticChecker::checkExpression(const Expression &expr)
+ValueType mySemanticChecker::checkExpression(Expression &expr)
 {
     try
     {
@@ -237,7 +237,7 @@ ValueType mySemanticChecker::checkExpression(const Expression &expr)
     }
 }
 
-void mySemanticChecker::checkVariableDeclarartionStatement(const VariableDeclaration &vd)
+void mySemanticChecker::checkVariableDeclarartionStatement(VariableDeclaration &vd)
 {
     try
     {
@@ -253,11 +253,29 @@ void mySemanticChecker::checkVariableDeclarartionStatement(const VariableDeclara
           bool => only bool,integer, double
         */
 
-        if (!currentScope->hasAlreadyBeenDeclared(name))
+        if (currentScope->hasAlreadyBeenDeclared(name))
         {
             throw std::runtime_error(errorMessageBuilder(name + " has been declared already", vd.line));
         }
+
+        // add if not present
         currentScope->addToCurrentScope(name, vd.typeName, vd.line);
+
+        // if expression is present
+        if (vd.initializer)
+        {
+            // check Expression type
+            ValueType expressionType = checkExpression(*vd.initializer);
+
+            // check type compatibility (variiable type vs expression type), and wrap it if valid
+            checkCompatibility(vd.typeName, expressionType, *vd.initializer);
+
+            // check for static semantic  errors , division by 0,%0 , /(3-3)..
+            if (isConstantExpression(*vd.initializer))
+            {
+                // evalute the expression and  check for divison by zero
+            }
+        }
     }
     catch (const std::runtime_error &e)
     {
@@ -265,14 +283,48 @@ void mySemanticChecker::checkVariableDeclarartionStatement(const VariableDeclara
     }
 }
 
-void mySemanticChecker::checkAssignmentSatement(const Assignment &asgn)
+void mySemanticChecker::checkAssignmentSatement(Assignment &asgn)
 {
+    try
+    {
+        const std::string &name = asgn.left.value;
+        // make sure the variable is declared
+        if (!currentScope->hasAlreadyBeenDeclared(name))
+        {
+            throw std::runtime_error(errorMessageBuilder(name + " has not been declared", asgn.line));
+        }
+        if (asgn.right)
+        {
+            // if expression exist, check expression type
+            ValueType expressionType = checkExpression(*asgn.right);
+
+            // check expression is compatible with varible type
+            // here i should get type of varibale first
+
+            // check for static semantic  errors , division by 0,%0 , /(3-3)..
+        }
+    }
+    catch (const std::runtime_error &e)
+    {
+        throw std::runtime_error(e.what());
+    }
 }
 
-void mySemanticChecker::checkPrintStatement(const PrintStatement &ps)
+void mySemanticChecker::checkPrintStatement(PrintStatement &ps)
 {
+    try
+    {
+        if (ps.expression)
+        {
+            checkExpression(*ps.expression);
+        }
+    }
+    catch (const std::runtime_error &e)
+    {
+        throw std::runtime_error(e.what());
+    }
 }
 
-void mySemanticChecker::checkConditionalStatement(const ConditionalStatements &cs)
+void mySemanticChecker::checkConditionalStatement(ConditionalStatements &cs)
 {
 }

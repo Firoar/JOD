@@ -54,11 +54,11 @@ struct mySemanticChecker
         currentScope = std::make_shared<Scope>();
     }
 
-    void check(const Statements &statements);
-    void checkStatement(const Statement &stmt);
-    void checkVariableDeclarartionStatement(const VariableDeclaration &vd);
-    void checkAssignmentSatement(const Assignment &asgn);
-    void checkPrintStatement(const PrintStatement &ps);
-    void checkConditionalStatement(const ConditionalStatements &cs);
-    ValueType checkExpression(const Expression &expr);
+    void check(Statements &statements);
+    void checkStatement(Statement &stmt);
+    void checkVariableDeclarartionStatement(VariableDeclaration &vd);
+    void checkAssignmentSatement(Assignment &asgn);
+    void checkPrintStatement(PrintStatement &ps);
+    void checkConditionalStatement(ConditionalStatements &cs);
+    ValueType checkExpression(Expression &expr);
 };

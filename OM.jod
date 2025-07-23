@@ -36,3 +36,4 @@ bool answer= 1.2 && 'c';
 int64 a=5.2;
 
 int64 b=2.1+3;
+print();

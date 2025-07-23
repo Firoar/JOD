@@ -361,6 +361,7 @@ void preetyPrintPrintStatement(PrintStatement &ps, int spaceValue)
     }
     std::cout << printSpace(spaceValue) << "</PrintStatement>" << std::endl;
 }
+
 void preetyPrintIfStatement(ConditionalStatements::IfScope &is, int spaceValue)
 {
     std::cout << printSpace(spaceValue) << "<IfScope>" << std::endl;
@@ -372,6 +373,7 @@ void preetyPrintIfStatement(ConditionalStatements::IfScope &is, int spaceValue)
     std::cout << printSpace(spaceValue + 3) << "</Body>" << std::endl;
     std::cout << printSpace(spaceValue) << "</IfScope>" << std::endl;
 }
+
 void preetyPrintElifStatement(ConditionalStatements::ElifScope &elif, int spaceValue)
 {
     std::cout << printSpace(spaceValue) << "<ElifScope>" << std::endl;
@@ -383,6 +385,7 @@ void preetyPrintElifStatement(ConditionalStatements::ElifScope &elif, int spaceV
     std::cout << printSpace(spaceValue + 3) << "</Body>" << std::endl;
     std::cout << printSpace(spaceValue) << "</ElifScope>" << std::endl;
 }
+
 void preetyPrintElseStatement(ConditionalStatements::ElseScope &els, int spaceValue)
 {
     std::cout << printSpace(spaceValue) << "<ElseScope>" << std::endl;
