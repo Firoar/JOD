@@ -32,5 +32,5 @@ semanticErrors::semanticErrors()
 
 void semanticErrors::handleSemanticError()
 {
-    std::cerr << "Error  : " << message << std::endl;
+    std::cerr << message << std::endl;
 }

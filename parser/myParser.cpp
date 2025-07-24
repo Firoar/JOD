@@ -270,6 +270,13 @@ Statement myParser::parseIfStatement()
         consumeToken({TOKEN::PARENTHESIS_LEFT}, errorMsgBuilder("Expected '(' after 'if'"));
         ConditionalStatements cStmts;
         cStmts.ifScope.line = ifToken.line;
+
+        // important => dont allow condition if statements
+        if (current->type == TOKEN::PARENTHESIS_RIGHT)
+        {
+            throw std::runtime_error(errorMsgBuilder("expected primary-expression before ')' token"));
+        }
+
         cStmts.ifScope.expression = parseExpression({TOKEN::PARENTHESIS_RIGHT});
         consumeToken({TOKEN::PARENTHESIS_RIGHT}, errorMsgBuilder("Expected ')' after if condition"));
         consumeToken({TOKEN::CURLY_LEFT}, errorMsgBuilder("Expected '{' to start if body"));
@@ -283,6 +290,12 @@ Statement myParser::parseIfStatement()
             consumeToken({TOKEN::PARENTHESIS_LEFT}, errorMsgBuilder("Expected '(' after 'elif'"));
             ConditionalStatements::ElifScope elifScope;
             elifScope.line = elifToken.line;
+
+            // important => dont allow condition elif statements
+            if (current->type == TOKEN::PARENTHESIS_RIGHT)
+            {
+                throw std::runtime_error(errorMsgBuilder("expected primary-expression before ')' token"));
+            }
             elifScope.expression = parseExpression({TOKEN::PARENTHESIS_RIGHT});
             consumeToken({TOKEN::PARENTHESIS_RIGHT}, errorMsgBuilder("Expected ')' after elif condition"));
             consumeToken({TOKEN::CURLY_LEFT}, errorMsgBuilder("Expected '{' after elif condition"));
@@ -305,7 +318,7 @@ Statement myParser::parseIfStatement()
     }
     catch (const std::runtime_error &e)
     {
-        thisIsAnParsingError(e.what());
+        throw std::runtime_error(e.what());
     }
     return st;
 }

@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include <algorithm>
 #include <list>
+#include <stdexcept>
 
 std::unordered_map<ValueType, std::vector<ValueType>> compatibleWith = {
     {ValueType::Int64, {ValueType::Bool, ValueType::Char, ValueType::Double64, ValueType::Int64}},
@@ -373,7 +374,7 @@ void checkCompatibility(ValueType varibaleType, ValueType expressionType, Expres
             return;
         }
     }
-    throw std::runtime_error("Cannot assign type : " + ValueTypeToText(expressionType) + " to type : " + ValueTypeToText(varibaleType));
+    throw std::runtime_error(errorMessageBuilder("Cannot assign type : " + ValueTypeToText(expressionType) + " to type : " + ValueTypeToText(varibaleType), e.line));
 }
 
 bool isConstantExpression(const Expression &expr)
@@ -419,4 +420,28 @@ bool isConstantExpression(const Expression &expr)
         return isConstantExpression(*be.left) and isConstantExpression(*be.right);
     }
     return false;
+}
+
+void wrapConditionalExpression(ValueType expressionType, Expression &e)
+{
+    if (expressionType == ValueType::Bool)
+    {
+        return;
+    }
+    else if (expressionType == ValueType::Char)
+    {
+        CharToBool(e);
+    }
+    else if (expressionType == ValueType::Int64)
+    {
+        Int64ToBool(e);
+    }
+    else if (expressionType == ValueType::Double64)
+    {
+        Double64ToBool(e);
+    }
+    else if (expressionType == ValueType::String)
+    {
+        StringToBool(e);
+    }
 }

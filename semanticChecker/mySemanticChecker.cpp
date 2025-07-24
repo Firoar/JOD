@@ -1,6 +1,7 @@
 #include "../ast/ast.h"
 #include "mySemanticChecker.h"
 #include "utilities.h"
+#include <stdexcept>
 #include <variant>
 #include <unordered_map>
 
@@ -23,6 +24,8 @@ void mySemanticChecker::check(Statements &statements)
     }
     catch (const std::runtime_error &e)
     {
+        setSemanticError(e.what());
+        handleSemanticError();
     }
 }
 
@@ -50,6 +53,7 @@ void mySemanticChecker::checkStatement(Statement &stmt)
     }
     else
     {
+        // this is will not reach here... i guess
         throw std::runtime_error("Invalid Statement Type");
     }
 }
@@ -228,13 +232,15 @@ ValueType mySemanticChecker::checkExpression(Expression &expr)
 
         else
         {
-            throw std::runtime_error("Unknown Expression type");
+            throw std::runtime_error(errorMessageBuilder("Unknown Expression type", expr.line));
         }
     }
     catch (const std::runtime_error &e)
     {
         throw std::runtime_error(e.what());
     }
+    // will not reach here i guess
+    return ValueType::Int64;
 }
 
 void mySemanticChecker::checkVariableDeclarartionStatement(VariableDeclaration &vd)
@@ -253,7 +259,7 @@ void mySemanticChecker::checkVariableDeclarartionStatement(VariableDeclaration &
           bool => only bool,integer, double
         */
 
-        if (currentScope->hasAlreadyBeenDeclared(name))
+        if (currentScope->isDeclaredInCurrentScope(name))
         {
             throw std::runtime_error(errorMessageBuilder(name + " has been declared already", vd.line));
         }
@@ -270,11 +276,7 @@ void mySemanticChecker::checkVariableDeclarartionStatement(VariableDeclaration &
             // check type compatibility (variiable type vs expression type), and wrap it if valid
             checkCompatibility(vd.typeName, expressionType, *vd.initializer);
 
-            // check for static semantic  errors , division by 0,%0 , /(3-3)..
-            if (isConstantExpression(*vd.initializer))
-            {
-                // evalute the expression and  check for divison by zero
-            }
+            // i am letting the os do other work.... :) => division by 0, modulo by 0
         }
     }
     catch (const std::runtime_error &e)
@@ -289,7 +291,7 @@ void mySemanticChecker::checkAssignmentSatement(Assignment &asgn)
     {
         const std::string &name = asgn.left.value;
         // make sure the variable is declared
-        if (!currentScope->hasAlreadyBeenDeclared(name))
+        if (!currentScope->isDeclared(name))
         {
             throw std::runtime_error(errorMessageBuilder(name + " has not been declared", asgn.line));
         }
@@ -300,8 +302,8 @@ void mySemanticChecker::checkAssignmentSatement(Assignment &asgn)
 
             // check expression is compatible with varible type
             // here i should get type of varibale first
-
-            // check for static semantic  errors , division by 0,%0 , /(3-3)..
+            auto scope = currentScope->getDeclaredVariableType(name);
+            checkCompatibility(scope.type, expressionType, *asgn.right);
         }
     }
     catch (const std::runtime_error &e)
@@ -327,4 +329,44 @@ void mySemanticChecker::checkPrintStatement(PrintStatement &ps)
 
 void mySemanticChecker::checkConditionalStatement(ConditionalStatements &cs)
 {
+    try
+    {
+        auto tempScope = currentScope;
+
+        // process if scope
+        currentScope = pushNewScope();
+
+        ConditionalStatements::IfScope &ifScope = cs.ifScope;
+        ValueType expressionType = checkExpression(*ifScope.expression);
+        wrapConditionalExpression(expressionType, *ifScope.expression);
+        check(ifScope.body);
+
+        currentScope = tempScope;
+
+        // process elif scopes
+        for (ConditionalStatements::ElifScope &elifScope : cs.elifScope)
+        {
+            currentScope = pushNewScope();
+
+            ValueType expressionType = checkExpression(*elifScope.expression);
+            wrapConditionalExpression(expressionType, *elifScope.expression);
+            check(elifScope.body);
+
+            currentScope = tempScope;
+        }
+
+        // process else scopes
+        for (ConditionalStatements::ElseScope &elseScope : cs.elseScope)
+        {
+            currentScope = pushNewScope();
+
+            check(elseScope.body);
+
+            currentScope = tempScope;
+        }
+    }
+    catch (const std::runtime_error &e)
+    {
+        throw std::runtime_error(e.what());
+    }
 }

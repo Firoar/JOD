@@ -3,6 +3,7 @@
 #include "./lexer/token.h"
 #include "./parser/myParser.h"
 #include "./preetyPrint/preetyPrint.h"
+#include "./semanticChecker/mySemanticChecker.h"
 #include <fstream>
 #include <cstdlib>
 
@@ -40,5 +41,9 @@ int main()
 
     std::cout << "Finished parsing" << std::endl;
     std::cout << "***************************************" << std::endl;
+
+    struct mySemanticChecker sc = mySemanticChecker();
+    sc.check(p.allStatementsNode);
+
     preetyPrintStatements(p.allStatementsNode);
 }

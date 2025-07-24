@@ -1,6 +1,7 @@
 #include "preetyPrint.h"
 #include "../lexer/token.h"
 #include "../parser/myParser.h"
+#include "../semanticChecker/utilities.h"
 #include <string>
 #include <variant>
 #include <cassert>
@@ -293,6 +294,13 @@ void preetyPrintValueType(ValueType &vt, int spaceValue)
     std::cout << printSpace(spaceValue) << "<ValueType> " << val << " </ValueType>" << std::endl;
 }
 
+void preetyPrintCastExpression(CastExpression &ce, int spaceValue)
+{
+    std::cout << printSpace(spaceValue) << "<Cast type=" << ValueTypeToText(ce.targetType) << ">" << std::endl;
+    preetyPrintExpression(*ce.expr, spaceValue + 3);
+    std::cout << printSpace(spaceValue) << "</Cast>" << std::endl;
+}
+
 void preetyPrintExpression(Expression &e, int spaceValue)
 {
     if (std::holds_alternative<BinaryExpression>(e.node))
@@ -326,6 +334,10 @@ void preetyPrintExpression(Expression &e, int spaceValue)
     else if (std::holds_alternative<Int64Literal>(e.node))
     {
         preetyPrintInt64Literal(std::get<Int64Literal>(e.node), spaceValue);
+    }
+    else if (std::holds_alternative<CastExpression>(e.node))
+    {
+        preetyPrintCastExpression(std::get<CastExpression>(e.node), spaceValue);
     }
 }
 
@@ -366,7 +378,10 @@ void preetyPrintIfStatement(ConditionalStatements::IfScope &is, int spaceValue)
 {
     std::cout << printSpace(spaceValue) << "<IfScope>" << std::endl;
     std::cout << printSpace(spaceValue + 3) << "<Condition>" << std::endl;
-    preetyPrintExpression(*is.expression, spaceValue + 6);
+    if (is.expression)
+    {
+        preetyPrintExpression(*is.expression, spaceValue + 6);
+    }
     std::cout << printSpace(spaceValue + 3) << "</Condition>" << std::endl;
     std::cout << printSpace(spaceValue + 3) << "<Body>" << std::endl;
     preetyPrintStatements(is.body, spaceValue + 3 + 3);
@@ -378,7 +393,10 @@ void preetyPrintElifStatement(ConditionalStatements::ElifScope &elif, int spaceV
 {
     std::cout << printSpace(spaceValue) << "<ElifScope>" << std::endl;
     std::cout << printSpace(spaceValue + 3) << "<Condition>" << std::endl;
-    preetyPrintExpression(*elif.expression, spaceValue + 3 + 3);
+    if (elif.expression)
+    {
+        preetyPrintExpression(*elif.expression, spaceValue + 3 + 3);
+    }
     std::cout << printSpace(spaceValue + 3) << "</Condition>" << std::endl;
     std::cout << printSpace(spaceValue + 3) << "<Body>" << std::endl;
     preetyPrintStatements(elif.body, spaceValue + 3 + 3);
