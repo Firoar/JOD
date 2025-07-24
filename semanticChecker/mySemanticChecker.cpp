@@ -85,6 +85,15 @@ ValueType mySemanticChecker::checkExpression(Expression &expr)
         else if (std::holds_alternative<Identifier>(expr.node))
         {
             // recursively check scope and return type
+            try
+            {
+                Identifier &id = std::get<Identifier>(expr.node);
+                return currentScope->getDeclaredVariableType(id.value).type;
+            }
+            catch (const std::runtime_error &e)
+            {
+                throw std::runtime_error(errorMessageBuilder(e.what(), expr.line));
+            }
         }
         else if (std::holds_alternative<UnaryExpression>(expr.node))
         {
@@ -333,12 +342,13 @@ void mySemanticChecker::checkConditionalStatement(ConditionalStatements &cs)
     {
         auto tempScope = currentScope;
 
-        // process if scope
-        currentScope = pushNewScope();
-
         ConditionalStatements::IfScope &ifScope = cs.ifScope;
         ValueType expressionType = checkExpression(*ifScope.expression);
         wrapConditionalExpression(expressionType, *ifScope.expression);
+
+        // process if scope
+        currentScope = pushNewScope();
+
         check(ifScope.body);
 
         currentScope = tempScope;
@@ -346,10 +356,11 @@ void mySemanticChecker::checkConditionalStatement(ConditionalStatements &cs)
         // process elif scopes
         for (ConditionalStatements::ElifScope &elifScope : cs.elifScope)
         {
-            currentScope = pushNewScope();
-
             ValueType expressionType = checkExpression(*elifScope.expression);
             wrapConditionalExpression(expressionType, *elifScope.expression);
+
+            currentScope = pushNewScope();
+
             check(elifScope.body);
 
             currentScope = tempScope;
