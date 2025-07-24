@@ -15,7 +15,7 @@ inline auto Int64ToDoubl64 = [](Expression &e)
 };
 inline auto Int64ToBool = [](Expression &e)
 {
-    convertExpression(e, ValueType::Int64);
+    convertExpression(e, ValueType::Bool);
 };
 inline auto Int64ToChar = [](Expression &e)
 {
@@ -35,7 +35,7 @@ inline auto CharToBool = [](Expression &e)
 };
 inline auto CharToDouble64 = [](Expression &e)
 {
-    convertExpression(e, ValueType::Bool);
+    convertExpression(e, ValueType::Double64);
 };
 inline auto NoConversion = [](Expression &e)
 {

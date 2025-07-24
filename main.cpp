@@ -42,8 +42,10 @@ int main()
     std::cout << "Finished parsing" << std::endl;
     std::cout << "***************************************" << std::endl;
 
+    std::cout << "Starting semantic checking" << std::endl;
     struct mySemanticChecker sc = mySemanticChecker();
     sc.check(p.allStatementsNode);
+    std::cout << "Finished semantic checking" << std::endl;
 
     preetyPrintStatements(p.allStatementsNode);
 }
